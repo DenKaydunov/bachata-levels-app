@@ -134,7 +134,7 @@ function renderProfile(me) {
     <div class="card"><h3>История</h3>${me.history.map((h) => `
       <div class="row"><div><small>${esc(h.date)} · ${esc(h.chat)}</small><br>${esc(lvl(h.old))} → ${esc(lvl(h.new))}</div></div>`).join("") || none}</div>
     <div class="card" id="top-card" ${me.chats.length ? "" : "hidden"}>
-      <h3>Лидерборд</h3>
+      <h3>Наши танцоры</h3>
       ${me.chats.length > 1 ? `<select id="top-chat">${me.chats.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select>` : ""}
       <div id="top-body"></div>
     </div>`;
