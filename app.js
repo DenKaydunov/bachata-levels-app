@@ -190,15 +190,40 @@ function showTab(name) {
 
 let prepView = "menu";
 let prepTicket = null;
-let prepElements = null;
+let prepData = null;
 
 async function renderPrep() {
   const box = $("prep");
   if (prepView === "list") {
-    if (!prepElements) prepElements = (await api("/api/prep")).elements;
+    if (!prepData) prepData = await api("/api/prep");
+    const { elements, admin } = prepData;
+    const done = new Set(prepData.done);
     box.innerHTML = `<div class="card"><h3>Элементы для экзамена</h3>
-      <ol class="elements">${prepElements.map((e) => `<li>${esc(e)}</li>`).join("")}</ol></div>
+      <div class="progress"><div style="width:${Math.round((done.size / elements.length) * 100)}%"></div></div>
+      <div class="muted">Изучено ${done.size} из ${elements.length}${admin ? " · отметьте пройденные элементы" : ""}</div>
+      <div class="elist">${elements.map((e, i) => `
+        <div class="el ${done.has(i) ? "done" : ""}" data-i="${i}">
+          <span class="mark">${done.has(i) ? "✓" : ""}</span><span class="t"><b>${i + 1}.</b> ${esc(e)}</span></div>`).join("")}</div></div>
+      ${admin ? `<button class="btn danger" id="prep-reset">Новая группа: сбросить прогресс</button>` : ""}
       <button class="btn ghost" id="prep-back">◀️ Назад</button>`;
+    if (admin) {
+      box.querySelectorAll(".el").forEach((el) => (el.onclick = async () => {
+        const i = Number(el.dataset.i);
+        const next = !done.has(i);
+        try {
+          await api("/api/progress", { method: "POST", body: JSON.stringify({ index: i, done: next }) });
+          prepData.done = next ? [...prepData.done, i] : prepData.done.filter((x) => x !== i);
+          tg.HapticFeedback?.impactOccurred("light");
+          renderPrep();
+        } catch (e) { toast("Ошибка"); }
+      }));
+      $("prep-reset").onclick = () => {
+        if (!confirm("Сбросить весь прогресс для новой группы?")) return;
+        api("/api/progress/reset", { method: "POST", body: "{}" })
+          .then(() => { prepData.done = []; renderPrep(); toast("Прогресс сброшен"); })
+          .catch(() => toast("Ошибка"));
+      };
+    }
   } else if (prepView === "ticket") {
     box.innerHTML = `<div class="card"><h3>Билет №${esc(prepTicket.ticket)}</h3>
       <ol class="elements">${prepTicket.items.map((e) => `<li>${esc(e)}</li>`).join("")}</ol>
@@ -217,7 +242,7 @@ async function renderPrep() {
   }
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   on("prep-back", () => { prepView = "menu"; renderPrep(); });
-  on("prep-list", () => { prepView = "list"; renderPrep().catch(() => toast("Ошибка")); });
+  on("prep-list", () => { prepData = null; prepView = "list"; renderPrep().catch(() => toast("Ошибка")); });
   on("prep-draw", async () => {
     try {
       prepTicket = await api("/api/draw", { method: "POST", body: "{}" });

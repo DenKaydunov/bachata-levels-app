@@ -131,3 +131,13 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px r
 .btn.ghost { background: rgba(255,255,255,.08); color: var(--text); font-weight: 600; }
 .btn:active { transform: scale(.98); }
 .tab[hidden] { display: none; }
+
+/* Прогресс изучения */
+.progress { height: 8px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; margin: 4px 0 8px; }
+.progress > div { height: 100%; background: var(--grad); border-radius: 99px; transition: width .3s; }
+.elist { display: grid; gap: 6px; margin-top: 12px; }
+.el { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.04); color: var(--hint); font-size: 14px; }
+.el .mark { flex: none; width: 22px; height: 22px; border-radius: 7px; border: 2px solid rgba(255,255,255,.2); display: grid; place-items: center; font-size: 14px; color: #fff; }
+.el.done { background: rgba(52,211,153,.14); color: var(--text); }
+.el.done .mark { background: #34d399; border-color: #34d399; }
+.btn.danger { background: rgba(255,77,77,.16); color: #ff8a8a; font-weight: 600; }
