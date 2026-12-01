@@ -146,16 +146,26 @@ function renderProfile(me) {
       <div class="note"><small>${esc(n.date)} · ${esc(n.chat)}</small><br>${esc(n.text)}</div>`).join("") || none}</div>
     <div class="card"><h3>История</h3>${me.history.map((h) => `
       <div class="row"><div><small>${esc(h.date)} · ${esc(h.chat)}</small><br>${esc(lvl(h.old))} → ${esc(lvl(h.new))}</div></div>`).join("") || none}</div>
-    <div class="card" id="top-card" ${me.chats.length ? "" : "hidden"}>
-      <h3>Наши танцоры</h3>
-      ${me.chats.length > 1 ? `<select id="top-chat">${me.chats.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select>` : ""}
-      <div id="top-body"></div>
-    </div>`;
-  if (me.chats.length) {
-    const sel = $("top-chat");
-    if (sel) sel.addEventListener("change", () => loadTop(sel.value));
-    loadTop(me.chats[0].id);
+`;
+  myChats = me.chats;
+}
+
+let myChats = [];
+
+function renderDancers() {
+  const box = $("dancers");
+  if (!myChats.length) {
+    box.innerHTML = `<div class="card muted">Бот пока не видел вас в чатах. Напишите что-нибудь в чате.</div>`;
+    return;
   }
+  box.innerHTML = `<div class="card">
+    <h3>Наши танцоры</h3>
+    ${myChats.length > 1 ? `<select id="top-chat">${myChats.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select>` : ""}
+    <div id="top-body"></div>
+  </div>`;
+  const sel = $("top-chat");
+  if (sel) sel.addEventListener("change", () => loadTop(sel.value));
+  loadTop(myChats[0].id);
 }
 
 async function loadTop(chatId) {
@@ -183,6 +193,8 @@ function showTab(name) {
   $("admin").hidden = name !== "admin";
   $("exam").hidden = name !== "exam";
   $("prep").hidden = name !== "prep";
+  $("dancers").hidden = name !== "dancers";
+  if (name === "dancers") renderDancers();
   if (name === "exam") loadExam(examDay);
   if (name === "prep") renderPrep();
 }
