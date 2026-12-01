@@ -134,15 +134,15 @@ function renderProfile(me) {
       <div><div class="name">${esc(u.name || "Без имени")}</div>
       <small>${u.username ? "@" + esc(u.username) : "ID " + u.id}</small></div>
     </div>
+    <div class="card"><h3>Мои уровни</h3>${me.chats.map((c) => `
+      <div class="row"><div>${esc(c.title)}${c.level && c.since ? `<br><small>с ${esc(c.since)}</small>` : ""}</div>
+      <span class="badge ${c.level ? "" : "none"}" style="--c:${lvColor(c.level)}">${esc(lvl(c.level))}</span></div>`).join("") ||
+      `<div class="muted">Бот пока не видел вас в чатах. Напишите что-нибудь в чате.</div>`}</div>
     <div class="card"><h3>Музыкальность</h3>${me.beat && me.beat.attempts ? `
       <div class="row"><div>Рекорд</div><span class="badge">${esc(me.beat.best)}%</span></div>
       <div class="row"><div>Попыток</div><b>${esc(me.beat.attempts)}</b></div>
       <div class="row"><div>Последние</div><span class="muted">${me.beat.recent.map((x) => esc(x) + "%").join(" · ")}</span></div>`
       : `<div class="muted">Результатов пока нет. Пройдите тест в боте: кнопка «🎵 Тренажер».</div>`}</div>
-    <div class="card"><h3>Мои уровни</h3>${me.chats.map((c) => `
-      <div class="row"><div>${esc(c.title)}${c.level && c.since ? `<br><small>с ${esc(c.since)}</small>` : ""}</div>
-      <span class="badge ${c.level ? "" : "none"}" style="--c:${lvColor(c.level)}">${esc(lvl(c.level))}</span></div>`).join("") ||
-      `<div class="muted">Бот пока не видел вас в чатах. Напишите что-нибудь в чате.</div>`}</div>
     <div class="card"><h3>Заметки преподавателя</h3>${me.notes.map((n) => `
       <div class="note"><small>${esc(n.date)} · ${esc(n.chat)}</small><br>${esc(n.text)}</div>`).join("") || none}</div>
     <div class="card"><h3>История</h3>${me.history.map((h) => `
