@@ -46,14 +46,16 @@ const lvColor = (k) => {
 tg.setHeaderColor?.("#150a24");
 tg.setBackgroundColor?.("#150a24");
 
+// без уровня = первая категория (Дебютант)
+const levelOf = (m) => (levels[m.level] ? m.level : Object.keys(levels)[0]);
+
 function count(k) {
   if (k === "all") return members.length;
-  if (k === "none") return members.filter((m) => !m.level || !levels[m.level]).length;
-  return members.filter((m) => m.level === k).length;
+  return members.filter((m) => levelOf(m) === k).length;
 }
 
 function renderFilters() {
-  const items = [["all", "Все"], ...Object.entries(levels), ["none", "Без уровня"]];
+  const items = [["all", "Все"], ...Object.entries(levels)];
   $("filters").innerHTML = `<select id="filter-sel">${items
     .map(([k, t]) => `<option value="${esc(k)}" ${filter === k ? "selected" : ""}>${esc(t.replace(/\s*\([^)]*\)\s*$/, ""))} · ${count(k)}</option>`)
     .join("")}</select>`;
@@ -62,8 +64,7 @@ function renderFilters() {
 function render() {
   const q = $("search").value.trim().toLowerCase();
   const rows = members.filter((m) => {
-    if (filter === "none" && m.level) return false;
-    if (!["all", "none"].includes(filter) && m.level !== filter) return false;
+    if (filter !== "all" && levelOf(m) !== filter) return false;
     return !q || m.name.toLowerCase().includes(q) || (m.username || "").toLowerCase().includes(q);
   });
   if (!rows.length) {
