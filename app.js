@@ -73,12 +73,11 @@ function render() {
   const keys = Object.keys(levels);
   $("list").innerHTML = rows.map((m) => {
     const i = Math.max(keys.indexOf(m.level), 0); // без уровня = Дебютант
-    const emoji = [...levels[keys[i]]][0];
     return `
     <div class="member compact">
       <div class="avatar" style="background:hsl(${hue(m.id)},55%,50%)">${esc(initial(m.name))}</div>
       <div class="info"><div class="name">${esc(m.name)}</div>
-        <small>${emoji} ${esc(lvl(keys[i]))}${m.username ? ` · @${esc(m.username)}` : ""}</small></div>
+        <small>${esc(lvl(keys[i]))}${m.username ? ` · @${esc(m.username)}` : ""}</small></div>
       <div class="steps">
         <button class="step" data-u="${m.id}" data-d="-1" ${i === 0 ? "disabled" : ""}>▼</button>
         <button class="step" data-u="${m.id}" data-d="1" ${i === keys.length - 1 ? "disabled" : ""}>▲</button>
@@ -107,7 +106,7 @@ async function setLevel(userId, delta) {
   });
   m.level = next;
   tg.HapticFeedback?.impactOccurred("light");
-  toast(`${[...levels[next]][0]} ${lvl(next)}`);
+  toast(lvl(next));
   renderFilters();
   render();
 }
