@@ -192,14 +192,13 @@ function showTab(name) {
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
   $("profile").hidden = name !== "profile";
   $("admin").hidden = name !== "admin";
-  $("exam").hidden = name !== "exam";
   $("prep").hidden = name !== "prep";
   $("dancers").hidden = name !== "dancers";
   if (name === "dancers") renderDancers();
-  if (name === "exam") loadExam(examDay);
   if (name === "prep") renderPrep();
 }
 
+let isAdminUser = false;
 let prepView = "menu";
 let prepTicket = null;
 let prepData = null;
@@ -242,7 +241,7 @@ async function renderPrep() {
       <p class="muted">Подготовьте из них связку в паре, в том же порядке, как в билете, и, когда будете готовы, сообщите преподавателю. Он проверит: одобрит или отправит на пересдачу.</p></div>
       <button class="btn ghost" id="prep-back">◀️ Назад</button>`;
   } else {
-    box.innerHTML = `<div class="card"><h3>Подготовка к экзамену</h3>
+    box.innerHTML = `${isAdminUser ? `<div id="exam"></div>` : ""}<div class="card"><h3>Подготовка к экзамену</h3>
       <ol class="muted steps-list">
         <li>Вытяните случайный билет: пять элементов образуют связку.</li>
         <li>Подготовьте связку из этих элементов в паре, строго в том же порядке, как они указаны в билете.</li>
@@ -252,6 +251,7 @@ async function renderPrep() {
       <button class="btn" id="prep-draw">🎫 Тянуть билет</button>
       <button class="btn ghost" id="prep-list">📋 Список элементов</button>`;
   }
+  if (prepView === "menu" && isAdminUser) loadExam(examDay);
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   on("prep-back", () => { prepView = "menu"; renderPrep(); });
   on("prep-list", () => { prepData = null; prepView = "list"; renderPrep().catch(() => toast("Ошибка")); });
@@ -308,11 +308,13 @@ $("tabs").addEventListener("click", (e) => {
     levels = me.levels;
     renderProfile(me);
     const openTab = () => {
-      const want = new URLSearchParams(location.search).get("tab");
+      let want = new URLSearchParams(location.search).get("tab");
+      if (want === "exam") want = "prep";
       const el = want && document.querySelector(`.tab[data-tab="${want}"]`);
       if (el && !el.hidden) showTab(want);
     };
     if (!data.chats.length) return openTab(); // не админ: только профиль, танцоры и подготовка
+    isAdminUser = true;
     document.querySelectorAll(".admin-only").forEach((t) => (t.hidden = false));
     openTab();
     $("chat").innerHTML = data.chats.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("");
