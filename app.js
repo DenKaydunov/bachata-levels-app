@@ -307,8 +307,14 @@ $("tabs").addEventListener("click", (e) => {
     const [me, data] = await Promise.all([api("/api/me"), api("/api/chats")]);
     levels = me.levels;
     renderProfile(me);
-    if (!data.chats.length) return; // не админ: только профиль и подготовка
+    const openTab = () => {
+      const want = new URLSearchParams(location.search).get("tab");
+      const el = want && document.querySelector(`.tab[data-tab="${want}"]`);
+      if (el && !el.hidden) showTab(want);
+    };
+    if (!data.chats.length) return openTab(); // не админ: только профиль, танцоры и подготовка
     document.querySelectorAll(".admin-only").forEach((t) => (t.hidden = false));
+    openTab();
     $("chat").innerHTML = data.chats.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("");
     renderFilters();
     await loadMembers();
