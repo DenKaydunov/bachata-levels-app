@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Уровни участников</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<nav id="tabs" hidden>
+  <span class="tab active" data-tab="profile">Профиль</span>
+  <span class="tab" data-tab="admin">Участники</span>
+</nav>
+<section id="profile"></section>
+<section id="admin" hidden>
+<header>
+  <select id="chat"></select>
+  <input id="search" type="search" placeholder="Поиск участника">
+  <div id="filters"></div>
+</header>
+<main id="list"></main>
+</section>
+<div id="toast"></div>
+<script src="app.js?v=7"></script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+const $ = (id) => document.getElementById(id);
+let levels = {};
+let members = [];
+let filter = "all";
+
+// Со статики на GitHub Pages API живёт на другом домене (бот за ngrok)
+const API_BASE = location.hostname.endsWith("github.io") ? "https://uncoiled-coherence-florist.ngrok-free.dev" : "";
+
+async function api(path, options = {}) {
+  const res = await fetch(API_BASE + path, {
+    ...options,
+    headers: {
+      "Authorization": "tma " + tg.initData,
+      "Content-Type": "application/json",
+      "ngrok-skip-browser-warning": "1",
+    },
+  });
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+}
+
+function toast(text) {
+  const el = $("toast");
+  el.textContent = text;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 1200);
+}
+
+function esc(s) {
+  const d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+const hue = (id) => (Math.abs(Number(id)) * 47) % 360;
+const initial = (n) => ([...(n || "?").trim()][0] || "?").toUpperCase();
+const PALETTE = ["#34d399", "#38bdf8", "#a78bfa", "#ff4d8d", "#ffb020"];
+const lvColor = (k) => {
+  const i = Object.keys(levels).indexOf(k);
+  return i < 0 ? (k === "all" ? "var(--grad)" : "rgba(255,255,255,.18)") : PALETTE[i % PALETTE.length];
+};
+tg.setHeaderColor?.("#150a24");
+tg.setBackgroundColor?.("#150a24");
+
+function count(k) {
+  if (k === "all") return members.length;
+  if (k === "none") return members.filter((m) => !m.level || !levels[m.level]).length;
+  return members.filter((m) => m.level === k).length;
+}
+
+function renderFilters() {
+  const items = [["all", "Все"], ...Object.entries(levels), ["none", "Без уровня"]];
+  $("filters").innerHTML = items
+    .map(([k, t]) => `<span class="chip ${filter === k ? "active" : ""}" data-f="${k}" style="--c:${lvColor(k)}">${esc(t)}<b>${count(k)}</b></span>`)
+    .join("");
+}
+
+function render() {
+  const q = $("search").value.trim().toLowerCase();
+  const rows = members.filter((m) => {
+    if (filter === "none" && m.level) return false;
+    if (!["all", "none"].includes(filter) && m.level !== filter) return false;
+    return !q || m.name.toLowerCase().includes(q) || (m.username || "").toLowerCase().includes(q);
+  });
+  if (!rows.length) {
+    $("list").innerHTML = `<div class="empty">Никого нет.<br>Участники появляются после первого сообщения в чате.</div>`;
+    return;
+  }
+  $("list").innerHTML = rows.map((m) => `
+    <div class="member">
+      <div class="avatar" style="background:hsl(${hue(m.id)},55%,50%)">${esc(initial(m.name))}</div>
+      <div class="info"><div class="name">${esc(m.name)}${m.username ? `<small>@${esc(m.username)}</small>` : ""}</div></div>
+      <div class="levels">
+        ${Object.entries(levels).map(([k, t]) =>
+          `<span class="chip ${m.level === k ? "active" : ""}" style="--c:${lvColor(k)}" data-u="${m.id}" data-l="${k}">${esc(t)}</span>`).join("")}
+      </div>
+    </div>`).join("");
+}
+
+async function loadMembers() {
+  const chatId = $("chat").value;
+  if (!chatId) return;
+  members = (await api(`/api/members?chat_id=${chatId}`)).members;
+  renderFilters();
+  render();
+}
+
+async function setLevel(userId, level) {
+  const m = members.find((x) => x.id === userId);
+  const next = m.level === level ? null : level; // повторный тап снимает уровень
+  await api("/api/level", {
+    method: "POST",
+    body: JSON.stringify({ chat_id: Number($("chat").value), user_id: userId, level: next }),
+  });
+  m.level = next;
+  tg.HapticFeedback?.impactOccurred("light");
+  toast(next ? "Сохранено" : "Уровень снят");
+  renderFilters();
+  render();
+}
+
+$("list").addEventListener("click", (e) => {
+  const el = e.target.closest("[data-u]");
+  if (el) setLevel(Number(el.dataset.u), el.dataset.l).catch(() => toast("Ошибка"));
+});
+$("filters").addEventListener("click", (e) => {
+  const el = e.target.closest("[data-f]");
+  if (el) { filter = el.dataset.f; renderFilters(); render(); }
+});
+$("search").addEventListener("input", render);
+$("chat").addEventListener("change", () => loadMembers().catch(() => toast("Ошибка")));
+
+const lvl = (k) => (k && levels[k]) || "без уровня";
+
+function renderProfile(me) {
+  const u = me.user;
+  const none = `<div class="muted">Пока ничего нет</div>`;
+  $("profile").innerHTML = `
+    <div class="card hero">
+      <div class="avatar" style="background:hsl(${hue(u.id)},55%,50%)">${esc(initial(u.name))}</div>
+      <div><div class="name">${esc(u.name || "Без имени")}</div>
+      <small>${u.username ? "@" + esc(u.username) : "ID " + u.id}</small></div>
+    </div>
+    <div class="card"><h3>Мои уровни</h3>${me.chats.map((c) => `
+      <div class="row"><div>${esc(c.title)}${c.level && c.since ? `<br><small>с ${esc(c.since)}</small>` : ""}</div>
+      <span class="badge ${c.level ? "" : "none"}" style="--c:${lvColor(c.level)}">${esc(lvl(c.level))}</span></div>`).join("") ||
+      `<div class="muted">Бот пока не видел вас в чатах. Напишите что-нибудь в чате.</div>`}</div>
+    <div class="card"><h3>Заметки преподавателя</h3>${me.notes.map((n) => `
+      <div class="note"><small>${esc(n.date)} · ${esc(n.chat)}</small><br>${esc(n.text)}</div>`).join("") || none}</div>
+    <div class="card"><h3>История</h3>${me.history.map((h) => `
+      <div class="row"><div><small>${esc(h.date)} · ${esc(h.chat)}</small><br>${esc(lvl(h.old))} → ${esc(lvl(h.new))}</div></div>`).join("") || none}</div>
+    <div class="card" id="top-card" ${me.chats.length ? "" : "hidden"}>
+      <h3>Лидерборд</h3>
+      ${me.chats.length > 1 ? `<select id="top-chat">${me.chats.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select>` : ""}
+      <div id="top-body"></div>
+    </div>`;
+  if (me.chats.length) {
+    const sel = $("top-chat");
+    if (sel) sel.addEventListener("change", () => loadTop(sel.value));
+    loadTop(me.chats[0].id);
+  }
+}
+
+async function loadTop(chatId) {
+  try {
+    const d = await api(`/api/top?chat_id=${chatId}`);
+    const rows = d.top.map((m) => `
+      <div class="row"><div>${esc(m.name)}</div>
+      <span class="badge" style="--c:${lvColor(m.level)}">${esc(lvl(m.level))}</span></div>`).join("");
+    const mine = d.me ? `<div class="muted">Ваше место: ${d.me} из ${d.total}</div>` : "";
+    const counts = Object.entries(d.counts).reverse().filter(([, n]) => n)
+      .map(([k, n]) => `${esc(lvl(k))}: ${n}`).join("<br>");
+    $("top-body").innerHTML = (rows || `<div class="muted">Уровни пока никому не назначены</div>`) +
+      mine + (counts ? `<div class="muted" style="margin-top:8px">${counts}</div>` : "");
+  } catch (e) {
+    $("top-body").innerHTML = `<div class="muted">Не удалось загрузить</div>`;
+  }
+}
+
+function showTab(name) {
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
+  $("profile").hidden = name !== "profile";
+  $("admin").hidden = name !== "admin";
+}
+$("tabs").addEventListener("click", (e) => {
+  const el = e.target.closest("[data-tab]");
+  if (el) showTab(el.dataset.tab);
+});
+
+(async () => {
+  try {
+    const [me, data] = await Promise.all([api("/api/me"), api("/api/chats")]);
+    levels = me.levels;
+    renderProfile(me);
+    if (!data.chats.length) return; // не админ: только профиль
+    $("tabs").hidden = false;
+    $("chat").innerHTML = data.chats.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("");
+    renderFilters();
+    await loadMembers();
+  } catch (e) {
+    $("profile").innerHTML = `<div class="empty">Откройте приложение из бота.</div>`;
+  }
+})();
