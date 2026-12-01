@@ -183,7 +183,49 @@ function showTab(name) {
   $("profile").hidden = name !== "profile";
   $("admin").hidden = name !== "admin";
   $("exam").hidden = name !== "exam";
+  $("prep").hidden = name !== "prep";
   if (name === "exam") loadExam(examDay);
+  if (name === "prep") renderPrep();
+}
+
+let prepView = "menu";
+let prepTicket = null;
+let prepElements = null;
+
+async function renderPrep() {
+  const box = $("prep");
+  if (prepView === "list") {
+    if (!prepElements) prepElements = (await api("/api/prep")).elements;
+    box.innerHTML = `<div class="card"><h3>Элементы для экзамена</h3>
+      <ol class="elements">${prepElements.map((e) => `<li>${esc(e)}</li>`).join("")}</ol></div>
+      <button class="btn ghost" id="prep-back">◀️ Назад</button>`;
+  } else if (prepView === "ticket") {
+    box.innerHTML = `<div class="card"><h3>Билет №${esc(prepTicket.ticket)}</h3>
+      <ol class="elements">${prepTicket.items.map((e) => `<li>${esc(e)}</li>`).join("")}</ol>
+      <p class="muted">Подготовьте элементы в паре и, когда будете готовы, сообщите преподавателю. Он проверит: одобрит или отправит на пересдачу.</p></div>
+      <button class="btn ghost" id="prep-back">◀️ Назад</button>`;
+  } else {
+    box.innerHTML = `<div class="card"><h3>Подготовка к экзамену</h3>
+      <ol class="muted steps-list">
+        <li>Вытяните случайный билет из 5 элементов.</li>
+        <li>Подготовьте элементы в паре.</li>
+        <li>Когда готовы, сообщите преподавателю.</li>
+        <li>Преподаватель одобрит или отправит на пересдачу.</li>
+      </ol></div>
+      <button class="btn" id="prep-draw">🎫 Тянуть билет</button>
+      <button class="btn ghost" id="prep-list">📋 Список элементов</button>`;
+  }
+  const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  on("prep-back", () => { prepView = "menu"; renderPrep(); });
+  on("prep-list", () => { prepView = "list"; renderPrep().catch(() => toast("Ошибка")); });
+  on("prep-draw", async () => {
+    try {
+      prepTicket = await api("/api/draw", { method: "POST", body: "{}" });
+      prepView = "ticket";
+      tg.HapticFeedback?.impactOccurred("medium");
+      renderPrep();
+    } catch (e) { toast("Ошибка"); }
+  });
 }
 
 let examDay = "";
@@ -228,8 +270,8 @@ $("tabs").addEventListener("click", (e) => {
     const [me, data] = await Promise.all([api("/api/me"), api("/api/chats")]);
     levels = me.levels;
     renderProfile(me);
-    if (!data.chats.length) return; // не админ: только профиль
-    $("tabs").hidden = false;
+    if (!data.chats.length) return; // не админ: только профиль и подготовка
+    document.querySelectorAll(".admin-only").forEach((t) => (t.hidden = false));
     $("chat").innerHTML = data.chats.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("");
     renderFilters();
     await loadMembers();

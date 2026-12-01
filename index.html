@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Уровни участников</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
-<nav id="tabs" hidden>
+<nav id="tabs">
   <span class="tab active" data-tab="profile">Профиль</span>
-  <span class="tab" data-tab="admin">Участники</span>
-  <span class="tab" data-tab="exam">Экзамен</span>
+  <span class="tab" data-tab="prep">Подготовка</span>
+  <span class="tab admin-only" data-tab="admin" hidden>Участники</span>
+  <span class="tab admin-only" data-tab="exam" hidden>Экзамен</span>
 </nav>
 <section id="profile"></section>
 <section id="admin" hidden>
@@ -22,8 +23,9 @@
 </header>
 <main id="list"></main>
 </section>
+<section id="prep" hidden></section>
 <section id="exam" hidden></section>
 <div id="toast"></div>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>
