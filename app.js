@@ -54,9 +54,9 @@ function count(k) {
 
 function renderFilters() {
   const items = [["all", "Все"], ...Object.entries(levels), ["none", "Без уровня"]];
-  $("filters").innerHTML = items
-    .map(([k, t]) => `<span class="chip ${filter === k ? "active" : ""}" data-f="${k}" style="--c:${lvColor(k)}">${esc(t)}<b>${count(k)}</b></span>`)
-    .join("");
+  $("filters").innerHTML = `<select id="filter-sel">${items
+    .map(([k, t]) => `<option value="${esc(k)}" ${filter === k ? "selected" : ""}>${esc(t.replace(/\s*\([^)]*\)\s*$/, ""))} · ${count(k)}</option>`)
+    .join("")}</select>`;
 }
 
 function render() {
@@ -115,9 +115,9 @@ $("list").addEventListener("click", (e) => {
   const el = e.target.closest("[data-d]");
   if (el && !el.disabled) setLevel(Number(el.dataset.u), Number(el.dataset.d)).catch(() => toast("Ошибка"));
 });
-$("filters").addEventListener("click", (e) => {
-  const el = e.target.closest("[data-f]");
-  if (el) { filter = el.dataset.f; renderFilters(); render(); }
+$("filters").addEventListener("change", (e) => {
+  filter = e.target.value;
+  render();
 });
 $("search").addEventListener("input", render);
 $("chat").addEventListener("change", () => loadMembers().catch(() => toast("Ошибка")));
