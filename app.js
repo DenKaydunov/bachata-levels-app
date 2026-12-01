@@ -165,6 +165,41 @@ function showTab(name) {
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
   $("profile").hidden = name !== "profile";
   $("admin").hidden = name !== "admin";
+  $("exam").hidden = name !== "exam";
+  if (name === "exam") loadExam(examDay);
+}
+
+let examDay = "";
+const fmtDay = (d) => d.split("-").reverse().join(".");
+
+async function loadExam(day) {
+  const box = $("exam");
+  try {
+    const data = await api("/api/exam" + (day ? `?day=${day}` : ""));
+    examDay = data.day;
+    const days = [...new Set([data.day, ...data.days])].sort().reverse();
+    box.innerHTML = `
+      <div class="card">
+        <h3>Экзамен · ${esc(fmtDay(data.day))}</h3>
+        <input type="date" id="exam-date" value="${esc(data.day)}">
+        <div class="chips">${days.map((d) => `<span class="chip ${d === data.day ? "active" : ""}" data-day="${esc(d)}">${esc(fmtDay(d).slice(0, 5))}</span>`).join("")}</div>
+      </div>
+      ${data.draws.map((d) => `
+        <div class="card ticket" data-id="${esc(d.id)}">
+          <div class="row"><div class="who"><div class="avatar" style="background:hsl(${hue(d.id)},55%,50%)">${esc(initial(d.name))}</div><span class="nm">${esc(d.name)}</span></div>
+            <span class="badge">№${esc(d.ticket)}</span></div>
+          <ol class="elements" hidden>${d.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ol>
+        </div>`).join("") || `<div class="card muted">В этот день билеты ещё никто не тянул.</div>`}`;
+    $("exam-date").onchange = (e) => e.target.value && loadExam(e.target.value);
+    box.querySelectorAll(".chip").forEach((c) => (c.onclick = () => loadExam(c.dataset.day)));
+    box.querySelectorAll(".ticket").forEach((c) => (c.onclick = () => {
+      const ol = c.querySelector(".elements");
+      ol.hidden = !ol.hidden;
+      c.classList.toggle("open", !ol.hidden);
+    }));
+  } catch (e) {
+    box.innerHTML = `<div class="empty">Не удалось загрузить</div>`;
+  }
 }
 $("tabs").addEventListener("click", (e) => {
   const el = e.target.closest("[data-tab]");
