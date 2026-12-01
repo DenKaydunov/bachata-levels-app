@@ -114,7 +114,7 @@ $("filters").addEventListener("click", (e) => {
 $("search").addEventListener("input", render);
 $("chat").addEventListener("change", () => loadMembers().catch(() => toast("Ошибка")));
 
-const lvl = (k) => ((k && levels[k]) || "без уровня").replace(/\s*\([^)]*\)\s*$/, "");
+const lvl = (k) => ((k && levels[k]) || levels.newcomer || "Дебютант").replace(/\s*\([^)]*\)\s*$/, "");
 
 function renderProfile(me) {
   const u = me.user;
@@ -148,14 +148,17 @@ function renderProfile(me) {
 async function loadTop(chatId) {
   try {
     const d = await api(`/api/top?chat_id=${chatId}`);
-    const rows = d.top.map((m) => `
-      <div class="row"><div class="nm">${esc(m.name)}</div>
-      <span class="badge" style="--c:${lvColor(m.level)}">${esc(lvl(m.level))}</span></div>`).join("");
-    const mine = d.me ? `<div class="muted">Ваше место: ${d.me} из ${d.total}</div>` : "";
-    const counts = Object.entries(d.counts).reverse().filter(([, n]) => n)
-      .map(([k, n]) => `${esc(lvl(k))}: ${n}`).join("<br>");
-    $("top-body").innerHTML = (rows || `<div class="muted">Уровни пока никому не назначены</div>`) +
-      mine + (counts ? `<div class="muted" style="margin-top:8px">${counts}</div>` : "");
+    const keys = Object.keys(d.groups).reverse();
+    let cur = d.mine || keys.find((k) => d.groups[k].length) || keys[0];
+    const draw = () => {
+      $("top-body").innerHTML = `
+        <div class="chips cats">${keys.map((k) => `<span class="chip ${k === cur ? "active" : ""}" data-k="${esc(k)}">${esc(lvl(k))}<b>${d.groups[k].length}</b></span>`).join("")}</div>
+        ${d.groups[cur].map((m) => `
+          <div class="row"><div class="who"><div class="avatar sm" style="background:hsl(${hue(m.id)},45%,45%)">${esc(initial(m.name))}</div><span class="nm">${esc(m.name)}</span></div></div>`).join("") ||
+          `<div class="muted">В этой категории пока никого нет</div>`}`;
+      $("top-body").querySelectorAll(".chip").forEach((c) => (c.onclick = () => { cur = c.dataset.k; draw(); }));
+    };
+    draw();
   } catch (e) {
     $("top-body").innerHTML = `<div class="muted">Не удалось загрузить</div>`;
   }
