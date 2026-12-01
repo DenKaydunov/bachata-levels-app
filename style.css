@@ -114,3 +114,11 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px r
 .cats .chip.active { background: rgba(255,255,255,.16); color: var(--text); box-shadow: none; }
 .who { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .avatar.sm { width: 30px; height: 30px; font-size: 13px; flex: none; }
+
+/* Компактная строка участника: ▼ понизить / ▲ повысить */
+.member.compact { flex-wrap: nowrap; padding: 10px 12px; }
+.member.compact .info small { display: block; font-size: 13px; color: var(--hint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.steps { display: flex; gap: 6px; flex: none; }
+.step { width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.07); color: var(--text); font-size: 14px; cursor: pointer; }
+.step:active { transform: scale(.92); background: rgba(255,255,255,.16); }
+.step:disabled { opacity: .25; cursor: default; }

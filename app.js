@@ -70,15 +70,21 @@ function render() {
     $("list").innerHTML = `<div class="empty">Никого нет.<br>Участники появляются после первого сообщения в чате.</div>`;
     return;
   }
-  $("list").innerHTML = rows.map((m) => `
-    <div class="member">
+  const keys = Object.keys(levels);
+  $("list").innerHTML = rows.map((m) => {
+    const i = Math.max(keys.indexOf(m.level), 0); // без уровня = Дебютант
+    const emoji = [...levels[keys[i]]][0];
+    return `
+    <div class="member compact">
       <div class="avatar" style="background:hsl(${hue(m.id)},55%,50%)">${esc(initial(m.name))}</div>
-      <div class="info"><div class="name">${esc(m.name)}${m.username ? `<small>@${esc(m.username)}</small>` : ""}</div></div>
-      <div class="levels">
-        ${Object.entries(levels).map(([k, t]) =>
-          `<span class="chip ${m.level === k ? "active" : ""}" style="--c:${lvColor(k)}" data-u="${m.id}" data-l="${k}">${esc(t)}</span>`).join("")}
+      <div class="info"><div class="name">${esc(m.name)}</div>
+        <small>${emoji} ${esc(lvl(keys[i]))}${m.username ? ` · @${esc(m.username)}` : ""}</small></div>
+      <div class="steps">
+        <button class="step" data-u="${m.id}" data-d="-1" ${i === 0 ? "disabled" : ""}>▼</button>
+        <button class="step" data-u="${m.id}" data-d="1" ${i === keys.length - 1 ? "disabled" : ""}>▲</button>
       </div>
-    </div>`).join("");
+    </div>`;
+  }).join("");
 }
 
 async function loadMembers() {
@@ -89,23 +95,26 @@ async function loadMembers() {
   render();
 }
 
-async function setLevel(userId, level) {
+async function setLevel(userId, delta) {
   const m = members.find((x) => x.id === userId);
-  const next = m.level === level ? null : level; // повторный тап снимает уровень
+  const keys = Object.keys(levels);
+  const i = Math.max(keys.indexOf(m.level), 0) + delta;
+  if (i < 0 || i >= keys.length) return;
+  const next = keys[i];
   await api("/api/level", {
     method: "POST",
     body: JSON.stringify({ chat_id: Number($("chat").value), user_id: userId, level: next }),
   });
   m.level = next;
   tg.HapticFeedback?.impactOccurred("light");
-  toast(next ? "Сохранено" : "Уровень снят");
+  toast(`${[...levels[next]][0]} ${lvl(next)}`);
   renderFilters();
   render();
 }
 
 $("list").addEventListener("click", (e) => {
-  const el = e.target.closest("[data-u]");
-  if (el) setLevel(Number(el.dataset.u), el.dataset.l).catch(() => toast("Ошибка"));
+  const el = e.target.closest("[data-d]");
+  if (el && !el.disabled) setLevel(Number(el.dataset.u), Number(el.dataset.d)).catch(() => toast("Ошибка"));
 });
 $("filters").addEventListener("click", (e) => {
   const el = e.target.closest("[data-f]");
