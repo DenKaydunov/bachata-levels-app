@@ -143,6 +143,9 @@ function renderProfile(me) {
       <div class="row"><div>Попыток</div><b>${esc(me.beat.attempts)}</b></div>
       <div class="row"><div>Последние</div><span class="muted">${me.beat.recent.map((x) => esc(x) + "%").join(" · ")}</span></div>`
       : `<div class="muted">Результатов пока нет. Пройдите тест в боте: кнопка «🎵 Тренажер».</div>`}</div>
+    ${me.exams && me.exams.length ? `<div class="card"><h3>Экзамен</h3>${me.exams.map((e) => `
+      <div class="row"><div>${esc(e.date.split("-").reverse().join("."))} · билет №${esc(e.ticket)}</div>
+      <span class="badge ${e.passed ? "" : "none"}">${e.passed ? "✅ Сдал" : "🔁 Пересдача"}</span></div>`).join("")}</div>` : ""}
     <div class="card"><h3>Заметки преподавателя</h3>${me.notes.map((n) => `
       <div class="note"><small>${esc(n.date)} · ${esc(n.chat)}</small><br>${esc(n.text)}</div>`).join("") || none}</div>
     <div class="card"><h3>История</h3>${me.history.map((h) => `
@@ -283,14 +286,26 @@ async function loadExam(day) {
       ${data.draws.map((d) => `
         <div class="card ticket" data-id="${esc(d.id)}">
           <div class="row"><div class="who"><div class="avatar" style="background:hsl(${hue(d.id)},55%,50%)">${esc(initial(d.name))}</div><span class="nm">${esc(d.name)}</span></div>
-            <span class="badge">№${esc(d.ticket)}</span></div>
+            <span class="badge">${d.passed === true ? "✅ " : d.passed === false ? "🔁 " : ""}№${esc(d.ticket)}</span></div>
           <ol class="elements" hidden>${d.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ol>
+          <div class="verdict" hidden><button class="btn" data-v="1">✅ Сдал</button><button class="btn ghost" data-v="0">🔁 Пересдача</button></div>
         </div>`).join("") || `<div class="card muted">В этот день билеты ещё никто не тянул.</div>`}`;
     $("exam-date").onchange = (e) => e.target.value && loadExam(e.target.value);
     box.querySelectorAll(".chip").forEach((c) => (c.onclick = () => loadExam(c.dataset.day)));
-    box.querySelectorAll(".ticket").forEach((c) => (c.onclick = () => {
+    box.querySelectorAll(".ticket").forEach((c) => (c.onclick = async (e) => {
+      const v = e.target.closest("[data-v]");
+      if (v) {
+        try {
+          await api("/api/exam/result", { method: "POST", body: JSON.stringify({ day: data.day, user_id: Number(c.dataset.id), passed: v.dataset.v === "1" }) });
+          tg.HapticFeedback?.impactOccurred("medium");
+          toast(v.dataset.v === "1" ? "Сдал" : "Пересдача");
+          loadExam(data.day);
+        } catch (err) { toast("Ошибка"); }
+        return;
+      }
       const ol = c.querySelector(".elements");
       ol.hidden = !ol.hidden;
+      c.querySelector(".verdict").hidden = ol.hidden;
       c.classList.toggle("open", !ol.hidden);
     }));
   } catch (e) {
