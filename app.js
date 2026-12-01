@@ -191,10 +191,10 @@ async function loadTop(chatId) {
 function showTab(name) {
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
   $("profile").hidden = name !== "profile";
-  $("admin").hidden = name !== "admin";
+  $("admin").hidden = !(name === "dancers" && isAdminUser);
   $("prep").hidden = name !== "prep";
-  $("dancers").hidden = name !== "dancers";
-  if (name === "dancers") renderDancers();
+  $("dancers").hidden = !(name === "dancers" && !isAdminUser);
+  if (name === "dancers" && !isAdminUser) renderDancers();
   if (name === "prep") renderPrep();
 }
 
@@ -310,6 +310,7 @@ $("tabs").addEventListener("click", (e) => {
     const openTab = () => {
       let want = new URLSearchParams(location.search).get("tab");
       if (want === "exam") want = "prep";
+      if (want === "admin") want = "dancers";
       const el = want && document.querySelector(`.tab[data-tab="${want}"]`);
       if (el && !el.hidden) showTab(want);
     };
