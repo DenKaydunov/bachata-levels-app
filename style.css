@@ -13,7 +13,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body {
   margin: 0; font-family: -apple-system, "SF Pro Text", system-ui, sans-serif;
-  min-height: 100vh; color: var(--text); background-color: var(--bg);
+  min-height: 100vh; overflow-x: hidden; color: var(--text); background-color: var(--bg);
   background-image:
     radial-gradient(60% 40% at 90% -5%, rgba(255,77,141,.35), transparent 70%),
     radial-gradient(55% 40% at -10% 25%, rgba(124,77,255,.30), transparent 70%),
@@ -88,7 +88,9 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px r
 .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
 .row:first-of-type { border-top: 0; }
 .row small, .muted { color: var(--hint); font-size: 13px; }
-.badge { padding: 5px 12px; border-radius: 999px; background: var(--c, var(--grad)); color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.badge { flex: none; max-width: 60%; text-align: center; padding: 5px 12px; border-radius: 999px; background: var(--c, var(--grad)); color: #fff; font-size: 13px; font-weight: 600; }
+.row > div:first-child { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.row > .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
 .badge.none { background: rgba(255,255,255,.08); color: var(--hint); }
 .note { padding: 10px 0; border-top: 1px solid var(--line); white-space: pre-wrap; word-break: break-word; }
 .note:first-of-type { border-top: 0; }

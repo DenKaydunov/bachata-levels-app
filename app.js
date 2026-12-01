@@ -114,7 +114,7 @@ $("filters").addEventListener("click", (e) => {
 $("search").addEventListener("input", render);
 $("chat").addEventListener("change", () => loadMembers().catch(() => toast("Ошибка")));
 
-const lvl = (k) => (k && levels[k]) || "без уровня";
+const lvl = (k) => ((k && levels[k]) || "без уровня").replace(/\s*\([^)]*\)\s*$/, "");
 
 function renderProfile(me) {
   const u = me.user;
@@ -149,7 +149,7 @@ async function loadTop(chatId) {
   try {
     const d = await api(`/api/top?chat_id=${chatId}`);
     const rows = d.top.map((m) => `
-      <div class="row"><div>${esc(m.name)}</div>
+      <div class="row"><div class="nm">${esc(m.name)}</div>
       <span class="badge" style="--c:${lvColor(m.level)}">${esc(lvl(m.level))}</span></div>`).join("");
     const mine = d.me ? `<div class="muted">Ваше место: ${d.me} из ${d.total}</div>` : "";
     const counts = Object.entries(d.counts).reverse().filter(([, n]) => n)
