@@ -166,6 +166,7 @@ function buildStructure(tr) {
     box.appendChild(d);
   });
 }
+let lastBlock = -1;
 function paintStructure(st) {
   const bi = st.none ? -1 : blockOf[st.idx];
   [...$("struct").children].forEach((d, k) => {
@@ -174,8 +175,11 @@ function paintStructure(st) {
     d.classList.toggle("past", bi >= 0 && k < bi);
     if (on) {
       d.querySelectorAll("i").forEach((x, m) => x.classList.toggle("on", m <= st.idx - blocks[k].first));
-      const box = $("struct");
-      if (d.offsetTop < box.scrollTop || d.offsetTop + d.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = d.offsetTop - 40;
+      if (k !== lastBlock) {
+        lastBlock = k;
+        const box = $("struct");
+        if (!box.matches(":hover") && (d.offsetTop < box.scrollTop || d.offsetTop + d.offsetHeight > box.scrollTop + box.clientHeight)) box.scrollTop = d.offsetTop - 40;
+      }
     }
   });
 }
