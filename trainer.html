@@ -42,6 +42,7 @@
       <button class="btn" id="shiftp" style="width:auto;padding:0 12px;height:34px">+1</button>
       <span style="flex:1"></span>
     </div>
+    <div class="row2"><input type="checkbox" id="voice"><label for="voice">озвучивать счёт</label></div>
     <div class="row2">Задержка <input type="range" id="calib" min="-250" max="250" step="5" value="0"><b id="calibv">0 мс</b></div>
   </fieldset>
 
@@ -68,6 +69,17 @@
     </div>
   </fieldset>
 
+  <fieldset>
+    <legend>Разметка «1»</legend>
+    <div class="row2">Включите песню и нажимайте «Это 1» на начале каждого квадрата (и после моста): дальше «1» ставятся каждые 8 счётов.</div>
+    <div class="row2">
+      <button class="btn" id="mark" style="width:auto;padding:0 14px;height:40px">Это 1 (M)</button>
+      <button class="btn" id="unmark" style="width:auto;padding:0 14px;height:40px">Сбросить</button>
+      <span id="marks" style="flex:1;text-align:right">авто</span>
+    </div>
+    <div class="row2"><button class="btn" id="copymarks" style="width:auto;padding:0 14px;height:34px">Скопировать метки</button></div>
+  </fieldset>
+
   <fieldset class="tracks">
     <legend>Плейлист</legend>
     <div id="list"></div>
@@ -76,6 +88,6 @@
 
   <div class="note">Выберите песню, нажмите ▶️ — подсвечивается текущий счёт (4 и 8 — «точка»). Темп можно замедлить до 50% и ускорить до 150%, тон при этом не меняется. Если подсветка не совпадает со слухом, подвиньте «Сдвиг счёта» (если «1» в другом месте) или «Задержку» (Bluetooth-наушники дают 100–200 мс).</div>
 </main>
-<script src="trainer.js?v=3"></script>
+<script src="trainer.js?v=4"></script>
 </body>
 </html>

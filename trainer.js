@@ -7,14 +7,30 @@ let tracks = []; // [{id, title, artist, bpm, first, ...}]
 let cur = 0;
 let rate = 1;
 
+const marksKey = (id) => `trainerMarks:${id}`;
+const getMarks = (id) => JSON.parse(localStorage.getItem(marksKey(id)) || "[]");
+// из ручных меток строим все «1»: каждые 8 счётов, до следующей метки (мост = короткий отрезок)
+function expandMarks(marks, step, duration) {
+  const out = [];
+  marks.forEach((m, i) => {
+    const end = i + 1 < marks.length ? marks[i + 1] : duration;
+    for (let x = m; x < end - step / 2; x += 8 * step) out.push(x);
+  });
+  return out;
+}
+const activeOnes = (tr) => {
+  const m = getMarks(tr.id);
+  return m.length ? expandMarks(m, tr.step, audio.duration || 1e9) : tr.ones;
+};
 const shiftKey = (id) => `trainerShift:${id}`;
 const calib = () => Number($("calib").value) / 1000; // в реальных секундах
 const shift = () => Number(localStorage.getItem(shiftKey(tracks[cur].id)) || 0);
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 // считаем от ближайшей предыдущей «1»: после моста музыка сдвигается, и «1» встаёт в другое место
 function countAt(tr, pos) {
-  let one = tr.ones[0];
-  for (const o of tr.ones) { if (o <= pos + tr.step / 2) one = o; else break; }
+  const ones = activeOnes(tr);
+  let one = ones[0];
+  for (const o of ones) { if (o <= pos + tr.step / 2) one = o; else break; }
   const n = Math.round((pos - one) / tr.step);
   return ((n % 8) + 8) % 8 + 1;
 }
@@ -30,7 +46,7 @@ function renderList() {
   $("list").querySelectorAll("button").forEach((b) => (b.onclick = () => select(Number(b.dataset.i), true)));
 }
 
-function select(i, play) {
+let select = function (i, play) {
   cur = i;
   const t = tracks[i];
   audio.src = t.audio;
@@ -41,7 +57,7 @@ function select(i, play) {
   renderList();
   updateTempo();
   if (play) audio.play();
-}
+};
 
 function updateTempo() {
   $("pct").textContent = `${Math.round(rate * 100)}%`;
@@ -59,9 +75,11 @@ function frame() {
   const step = 60 / t.bpm;
   // задержка вывода — реальное время, а позиция в треке идёт со скоростью rate
   const pos = audio.currentTime - calib() * rate - shift() * step;
-  const cnt = countAt(t, pos);
   const playing = !audio.paused;
-  document.querySelectorAll("#count span").forEach((s) => {
+  const cnt = countAt(t, pos);
+  if (playing && $("voice").checked && cnt !== lastCnt) speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(String(cnt)), { lang: "ru-RU", rate: 2 }));
+  lastCnt = playing ? cnt : 0;
+    document.querySelectorAll("#count span").forEach((s) => {
     s.classList.toggle("on", playing && Number(s.dataset.n) === cnt);
   });
   if (audio.duration) {
@@ -73,6 +91,7 @@ function frame() {
 }
 
 let seeking = false;
+let lastCnt = 0;
 
 (async () => {
   buildCount();
@@ -113,5 +132,22 @@ let seeking = false;
   document.addEventListener("keydown", (e) => {
     if (e.code === "Space" && e.target.tagName !== "INPUT") { e.preventDefault(); $("play").click(); }
   });
+  const showMarks = () => ($("marks").textContent = getMarks(tracks[cur].id).length ? `меток: ${getMarks(tracks[cur].id).length}` : "авто");
+  const mark = () => {
+    if (audio.paused) return;
+    const id = tracks[cur].id;
+    const m = getMarks(id).filter((x) => Math.abs(x - audio.currentTime) > 0.3);
+    m.push(Math.round((audio.currentTime - calib() * rate) * 1000) / 1000);
+    m.sort((a, b) => a - b);
+    localStorage.setItem(marksKey(id), JSON.stringify(m));
+    showMarks();
+  };
+  $("mark").onclick = mark;
+  $("unmark").onclick = () => { localStorage.removeItem(marksKey(tracks[cur].id)); showMarks(); };
+  $("copymarks").onclick = () => navigator.clipboard?.writeText(JSON.stringify({ track: tracks[cur].id, marks: getMarks(tracks[cur].id) }));
+  document.addEventListener("keydown", (e) => { if (e.code === "KeyM") mark(); });
+  const oldSelect = select;
+  select = (i, p) => { oldSelect(i, p); showMarks(); };
+  showMarks();
   requestAnimationFrame(frame);
 })();
