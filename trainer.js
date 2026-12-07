@@ -65,7 +65,7 @@ function buildSquare() {
   SQ.forEach(([r, c], i) => {
     const n = (i % 8) + 1;
     const d = document.createElement("div");
-    d.className = `c ${n % 4 === 0 ? "pt" : ""} ${i >= 30 ? "acc" : ""}`;
+    d.className = `c ${i >= 28 ? "pt acc" : ""}`;
     d.style.gridArea = `${r + 1} / ${c + 1}`;
     d.dataset.i = i;
     d.textContent = n;
