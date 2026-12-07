@@ -18,18 +18,54 @@ function expandMarks(marks, step, duration) {
   });
   return out;
 }
-const activeOnes = (tr) => {
+// все «1» с номером восьмёрки внутри квадрата (rp); квадрат кончается там, где расстояние между «1» не равно 8 счётам
+function activeOnes(tr) {
   const m = getMarks(tr.id);
-  return m.length ? expandMarks(m, tr.step, audio.duration || 1e9) : tr.ones;
-};
-const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  if (m.length) {
+    const out = [];
+    m.forEach((x, i) => {
+      const end = i + 1 < m.length ? m[i + 1] : audio.duration || 1e9;
+      for (let j = 0, p = x; p < end - tr.step / 2; j++, p += 8 * tr.step) out.push({ t: p, rp: j });
+    });
+    return out;
+  }
+  let rp = 0;
+  return tr.ones.map((x, i) => {
+    rp = i && Math.abs(x - tr.ones[i - 1] - 8 * tr.step) < tr.step / 2 ? rp + 1 : 0;
+    return { t: x, rp };
+  });
+}
+
 // считаем от ближайшей предыдущей «1»: после моста музыка сдвигается, и «1» встаёт в другое место
-function countAt(tr, pos) {
+function stateAt(tr, pos) {
   const ones = activeOnes(tr);
-  let one = ones[0];
-  for (const o of ones) { if (o <= pos + tr.step / 2) one = o; else break; }
-  const n = Math.round((pos - one) / tr.step);
-  return ((n % 8) + 8) % 8 + 1;
+  let j = 0;
+  for (let i = 0; i < ones.length; i++) { if (ones[i].t <= pos + tr.step / 2) j = i; else break; }
+  const n = Math.round((pos - ones[j].t) / tr.step);
+  const next = ones[j + 1];
+  return {
+    count: ((n % 8) + 8) % 8 + 1,
+    eight: ones[j].rp % 4,
+    bridge: !!next && next.t - ones[j].t < 7.5 * tr.step && Math.floor(n / 8) >= 0 && n >= 0,
+  };
+}
+
+// клетки квадрата по периметру: сверху вправо, справа вниз, снизу влево, слева вверх
+const SQ = [];
+for (let i = 0; i < 8; i++) SQ.push([0, i + 1]);
+for (let i = 0; i < 8; i++) SQ.push([i + 1, 8]);
+for (let i = 0; i < 8; i++) SQ.push([8, 7 - i]);
+for (let i = 0; i < 8; i++) SQ.push([7 - i, 0]);
+function buildSquare() {
+  SQ.forEach(([r, c], i) => {
+    const n = (i % 8) + 1;
+    const d = document.createElement("div");
+    d.className = `c ${n % 4 === 0 ? "pt" : ""} ${i >= 30 ? "acc" : ""}`;
+    d.style.gridArea = `${r + 1} / ${c + 1}`;
+    d.dataset.i = i;
+    d.textContent = n;
+    $("square").appendChild(d);
+  });
 }
 
 function buildCount() {
@@ -72,10 +108,19 @@ function frame() {
   // задержка вывода — реальное время, а позиция в треке идёт со скоростью rate
   const pos = audio.currentTime;
   const playing = !audio.paused;
-  const cnt = countAt(t, pos);
+  const st = stateAt(t, pos);
+  const cnt = st.count;
     document.querySelectorAll("#count span").forEach((s) => {
     s.classList.toggle("on", playing && Number(s.dataset.n) === cnt);
   });
+  const cur8 = st.eight * 8 + cnt - 1;
+  document.querySelectorAll("#square .c").forEach((c) => {
+    const i = Number(c.dataset.i);
+    c.classList.toggle("on", playing && i === cur8);
+    c.classList.toggle("done", playing && i < cur8);
+  });
+  $("sqeight").textContent = playing ? `${st.eight + 1} / 4` : "–";
+  $("sqnote").textContent = playing ? (st.bridge ? "мост" : st.eight === 3 && cnt >= 7 ? "подводка к новому квадрату" : "восьмёрка") : "";
   if (audio.duration) {
     $("cur").textContent = fmt(audio.currentTime);
     $("dur").textContent = fmt(audio.duration);
@@ -88,6 +133,7 @@ let seeking = false;
 
 (async () => {
   buildCount();
+  buildSquare();
   const ids = await (await fetch("tracks.json")).json();
   tracks = await Promise.all(ids.map(async (id) => {
     const info = await (await fetch(`${id}.json`)).json();
