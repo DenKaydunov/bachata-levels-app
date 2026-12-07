@@ -10,9 +10,9 @@
   h1 { font-size: 26px; margin: 8px 0 12px; text-align: center; }
   fieldset { border: 1px solid var(--line); border-radius: 14px; background: var(--card); margin: 0 0 12px; padding: 10px 12px 12px; }
   legend { font-weight: 700; font-size: 13px; letter-spacing: .06em; padding: 0 6px; color: var(--hint); text-transform: uppercase; }
-  .count { display: flex; justify-content: space-between; align-items: center; margin: 6px 0 4px; }
-  .count span { flex: 1; text-align: center; font-size: 26px; color: var(--hint); transition: font-size .05s, color .05s; }
-  .count span.on { font-size: 64px; font-weight: 800; color: var(--text); }
+  .count { display: flex; justify-content: space-between; align-items: center; height: 80px; margin: 6px 0 4px; }
+  .count span { flex: 1; text-align: center; font-size: 26px; font-weight: 700; color: var(--hint); transition: transform .05s, color .05s; }
+  .count span.on { transform: scale(2.2); color: var(--text); }
   .count span.pt { opacity: .7; }
   .row2 { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; color: var(--hint); }
   .row2 input[type=range] { margin: 0; padding: 0; flex: 1; }
@@ -76,6 +76,6 @@
 
   <div class="note">Выберите песню, нажмите ▶️ — подсвечивается текущий счёт (4 и 8 — «точка»). Темп можно замедлить до 50% и ускорить до 150%, тон при этом не меняется. Если подсветка не совпадает со слухом, подвиньте «Сдвиг счёта» (если «1» в другом месте) или «Задержку» (Bluetooth-наушники дают 100–200 мс).</div>
 </main>
-<script src="trainer.js?v=1"></script>
+<script src="trainer.js?v=2"></script>
 </body>
 </html>
