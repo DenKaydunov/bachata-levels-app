@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
-const TRACK = Q.get("track") || "demo_bachata";
+const TRACK = Q.get("track") || "dance";
 const SHIFT = parseInt(Q.get("shift") || "0", 10); // сдвиг «1» в битах, если догадка неверна
 const MAX_MISSES = 5;
 const MISS_PENALTY = 3;
@@ -132,16 +132,18 @@ function start() {
   audio.currentTime = Math.random() * Math.max(0, grid.duration - 30);
   audio.play().then(() => {
     playing = true;
+    $("stop").style.display = "";
     $("tap").textContent = "👆 Клик (Пробел)";
     startLevel();
     requestAnimationFrame(frame);
   });
 }
 
-function gameOver(won) {
+function gameOver(won, manual) {
   playing = false;
   audio.pause();
-  $("tap").textContent = `${won ? "🏆 Победа! Все уровни пройдены" : "Игра окончена"}: ${score} очков. Ещё раз?`;
+  $("stop").style.display = "none";
+  $("tap").textContent = `${won ? "🏆 Победа! Все уровни пройдены" : manual ? "Игра завершена" : "Игра окончена"}: ${score} очков. Ещё раз?`;
   document.querySelectorAll("#count span").forEach((s) => s.classList.remove("on"));
   render();
 }
@@ -150,6 +152,8 @@ function gameOver(won) {
   buildCount();
   const info = await (await fetch(`${TRACK}.json`)).json();
   grid = { step: 60 / info.bpm, first: info.first + SHIFT * (60 / info.bpm), duration: info.duration };
+  $("song").textContent = `${info.artist ? "👤 " + info.artist + " — " : ""}🎵 ${info.title || TRACK}`;
+  $("stop").onclick = () => playing && gameOver(false, true);
   audio = new Audio(info.audio || `${TRACK}.wav`);
   audio.loop = true;
   $("calib").value = localStorage.getItem("rhythmCalib") || 0;
