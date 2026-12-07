@@ -32,7 +32,8 @@ function activeOnes(tr) {
   }
   let rp = 0;
   return tr.ones.map((x, i) => {
-    rp = i && Math.abs(x - tr.ones[i - 1] - 8 * step) < step / 2 ? rp + 1 : 0;
+    if (i < (tr.intro || 0)) return { t: x, rp: -1 };
+    rp = i > (tr.intro || 0) && Math.abs(x - tr.ones[i - 1] - 8 * step) < step / 2 ? rp + 1 : 0;
     return { t: x, rp };
   });
 }
@@ -50,7 +51,8 @@ function stateAt(tr, pos) {
   if (next && n > 7) n = 7;
   return {
     count: ((n % 8) + 8) % 8 + 1,
-    eight: ones[j].rp % 4,
+    intro: ones[j].rp < 0,
+    eight: Math.max(ones[j].rp, 0) % 4,
     bridge: !!next && next.t - ones[j].t < 7.5 * step && Math.floor(n / 8) >= 0 && n >= 0,
   };
 }
@@ -137,16 +139,16 @@ function frame() {
     document.querySelectorAll("#count span").forEach((s) => {
     s.classList.toggle("on", playing && !st.none && Number(s.dataset.n) === cnt);
   });
-  const cur8 = st.eight * 8 + cnt - 1;
+  const cur8 = st.intro ? -1 : st.eight * 8 + cnt - 1;
   document.querySelectorAll("#square .c:not(.br)").forEach((c) => {
     const i = Number(c.dataset.i);
-    c.classList.toggle("on", playing && !st.none && !st.bridge && i === cur8);
-    c.classList.toggle("done", playing && !st.none && (st.bridge || i < cur8));
+    c.classList.toggle("on", playing && !st.none && !st.intro && !st.bridge && i === cur8);
+    c.classList.toggle("done", playing && !st.none && !st.intro && (st.bridge || i < cur8));
   });
-  document.querySelectorAll("#square .arr").forEach((a) => a.classList.toggle("on", playing && !st.none && !st.bridge && Number(a.dataset.e) === st.eight));
+  document.querySelectorAll("#square .arr").forEach((a) => a.classList.toggle("on", playing && !st.none && !st.intro && !st.bridge && Number(a.dataset.e) === st.eight));
   document.querySelectorAll("#square .br").forEach((c) => c.classList.toggle("on", playing && !st.none && st.bridge && Number(c.dataset.k) === ((cnt - 1) % 4) + 1));
-  $("sqeight").textContent = playing && !st.none ? `${st.eight + 1} / 4` : "–";
-  $("sqnote").textContent = st.none ? (playing ? "разметки нет" : "") : playing ? (st.bridge ? "мост" : st.eight === 3 && cnt >= 7 ? "подводка к новому квадрату" : "восьмёрка") : "";
+  $("sqeight").textContent = playing && !st.none ? (st.intro ? "вступление" : `${st.eight + 1} / 4`) : "–";
+  $("sqnote").textContent = st.none ? (playing ? "разметки нет" : "") : playing ? (st.intro ? "проигрыш перед первым квадратом" : st.bridge ? "мост" : st.eight === 3 && cnt >= 7 ? "подводка к новому квадрату" : "восьмёрка") : "";
   if (audio.duration) {
     $("cur").textContent = fmt(audio.currentTime);
     $("dur").textContent = fmt(audio.duration);
@@ -163,7 +165,7 @@ let seeking = false;
   const ids = await (await fetch("tracks.json")).json();
   tracks = await Promise.all(ids.map(async (id) => {
     const info = await (await fetch(`${id}.json`)).json();
-    return { id, title: info.title || id, artist: info.artist || "", audio: info.audio, bpm: info.bpm || null, ones: info.ones || [] };
+    return { id, title: info.title || id, artist: info.artist || "", audio: info.audio, bpm: info.bpm || null, ones: info.ones || [], intro: info.intro || 0 };
   }));
   const wanted = tracks.findIndex((t) => t.id === new URLSearchParams(location.search).get("track"));
   select(wanted >= 0 ? wanted : 0, false);
