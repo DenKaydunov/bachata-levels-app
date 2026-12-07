@@ -44,8 +44,10 @@ function stateAt(tr, pos) {
   if (!ones.length || !step) return null;
   let j = 0;
   for (let i = 0; i < ones.length; i++) { if (ones[i].t <= pos + step / 2) j = i; else break; }
-  const n = Math.round((pos - ones[j].t) / step);
   const next = ones[j + 1];
+  let n = Math.round((pos - ones[j].t) / step);
+  // из-за дрейфа темпа счёт не должен уходить за 8 до следующей «1» (иначе восьмёрка мигает)
+  if (next && n > 7) n = 7;
   return {
     count: ((n % 8) + 8) % 8 + 1,
     eight: ones[j].rp % 4,
