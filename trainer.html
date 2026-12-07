@@ -33,6 +33,12 @@
   .square .c.acc { background: rgba(255, 92, 92, .22); }
   .square .c.done { opacity: .45; }
   .square .c.on { background: var(--accent); color: #fff; transform: scale(1.15); opacity: 1; z-index: 1; }
+  .bridge { text-align: center; margin: 10px 0 0; font-size: 12px; color: var(--hint); }
+  .bridge div { display: flex; justify-content: center; gap: 6px; margin: 6px 0; }
+  .bridge span { width: 44px; height: 44px; display: grid; place-items: center; font-size: 20px; font-weight: 800; border-radius: 8px;
+    background: rgba(209, 150, 40, .25); color: #d19628; transition: background .06s, transform .06s; }
+  .bridge span.on { background: #d19628; color: #fff; transform: scale(1.12); }
+  .bridge.live b { color: #d19628; }
   .sq-mid { grid-area: 2 / 2 / 9 / 9; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .sq-mid b { font-size: 42px; }
   .sq-mid span { color: var(--hint); font-size: 14px; min-height: 20px; }
@@ -53,6 +59,7 @@
     <div class="square" id="square">
       <div class="sq-mid"><b id="sqeight">–</b><span id="sqnote"></span></div>
     </div>
+    <div class="bridge" id="bridge"><b>МОСТ (бридж)</b><div><span>1</span><span>2</span><span>3</span><span>4</span></div><i>↓ новый квадрат (счёт 1)</i></div>
     <div class="note" style="margin-top:8px">Квадрат — 4 восьмёрки (32 счёта): идём по периметру по часовой стрелке. На 7–8 четвёртой восьмёрки музыка готовит новую «1». Между квадратами бывает мост на 4 счёта.</div>
   </fieldset>
 
@@ -98,6 +105,6 @@
 
   <div class="note">Выберите песню, нажмите ▶️ — подсвечивается текущий счёт (4 и 8 — «точка»). Темп можно замедлить до 50% и ускорить до 150%, тон при этом не меняется. Если счёт не совпадает со слухом, поправьте метки «1» в разделе «Разметка».</div>
 </main>
-<script src="trainer.js?v=8"></script>
+<script src="trainer.js?v=9"></script>
 </body>
 </html>

@@ -116,9 +116,11 @@ function frame() {
   const cur8 = st.eight * 8 + cnt - 1;
   document.querySelectorAll("#square .c").forEach((c) => {
     const i = Number(c.dataset.i);
-    c.classList.toggle("on", playing && i === cur8);
-    c.classList.toggle("done", playing && i < cur8);
+    c.classList.toggle("on", playing && !st.bridge && i === cur8);
+    c.classList.toggle("done", playing && (st.bridge || i < cur8));
   });
+  $("bridge").classList.toggle("live", playing && st.bridge);
+  document.querySelectorAll("#bridge span").forEach((s, i) => s.classList.toggle("on", playing && st.bridge && i === (cnt - 1) % 4));
   $("sqeight").textContent = playing ? `${st.eight + 1} / 4` : "–";
   $("sqnote").textContent = playing ? (st.bridge ? "мост" : st.eight === 3 && cnt >= 7 ? "подводка к новому квадрату" : "восьмёрка") : "";
   if (audio.duration) {
