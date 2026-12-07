@@ -21,6 +21,11 @@ function trackStep(tr) {
   const gaps = m.slice(1).map((x, i) => x - m[i]).sort((a, b) => a - b);
   return gaps[Math.floor(gaps.length / 2)] / 8;
 }
+// темп может меняться внутри трека: bpm2 = {from: индекс «1», bpm}
+function stepAt(tr, i) {
+  const base = trackStep(tr);
+  return tr.bpm2 && i >= tr.bpm2.from ? 60 / tr.bpm2.bpm : base;
+}
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 // все «1» с номером восьмёрки внутри квадрата (rp); квадрат кончается там, где расстояние между «1» не равно 8 счётам
 function activeOnes(tr) {
@@ -41,7 +46,7 @@ function activeOnes(tr) {
   return tr.ones.map((x, i) => {
     if (i < introOf(tr)) return { t: x, rp: -1 };
     if (brk.has(i)) return { t: x, rp: -2 };
-    rp = i > introOf(tr) && !brk.has(i - 1) && Math.abs(x - tr.ones[i - 1] - 8 * step) < step / 2 ? rp + 1 : 0;
+    rp = i > introOf(tr) && !brk.has(i - 1) && Math.abs(x - tr.ones[i - 1] - 8 * stepAt(tr, i - 1)) < stepAt(tr, i - 1) / 2 ? rp + 1 : 0;
     return { t: x, rp };
   });
 }
@@ -55,7 +60,8 @@ function stateAt(tr, pos) {
   let j = 0;
   for (let i = 0; i < ones.length; i++) { if (ones[i].t <= pos + step / 2) j = i; else break; }
   const next = ones[j + 1];
-  let n = Math.round((pos - ones[j].t) / step);
+  const st = stepAt(tr, j);
+  let n = Math.round((pos - ones[j].t) / st);
   // из-за дрейфа темпа счёт не должен уходить за 8 до следующей «1» (иначе восьмёрка мигает)
   if (next && n > 7) n = 7;
   return {
@@ -64,7 +70,7 @@ function stateAt(tr, pos) {
     intro: ones[j].rp < 0,
     brk: ones[j].rp === -2,
     eight: Math.max(ones[j].rp, 0) % 4,
-    bridge: !!next && next.t - ones[j].t < 7.5 * step && Math.floor(n / 8) >= 0 && n >= 0,
+    bridge: !!next && next.t - ones[j].t < 7.5 * st && Math.floor(n / 8) >= 0 && n >= 0,
   };
 }
 
@@ -153,7 +159,7 @@ function buildStructure(tr) {
     let kind, key;
     if (o.rp === -1) { kind = "intro"; key = "intro"; }
     else if (o.rp === -2) { kind = "break"; key = "break" + (blocks.length && blocks[blocks.length - 1].kind === "break" && lastKey !== null && String(lastKey).startsWith("break") ? lastKey.slice(5) : i); }
-    else if (next && next.t - o.t < 7.5 * step) { kind = "bridge"; key = "bridge" + i; }
+    else if (next && next.t - o.t < 7.5 * stepAt(tr, i)) { kind = "bridge"; key = "bridge" + i; }
     else { kind = "square"; if (o.rp === 0) run++; key = `sq${run}_${Math.floor(o.rp / 4)}`; }
     if (key !== lastKey) {
       blocks.push({ kind, start: o.t, first: i, n: 0, num: kind === "square" ? ++sq : 0 });

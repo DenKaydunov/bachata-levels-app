@@ -3,6 +3,7 @@
   "artist": "Prince Royce",
   "audio": "carita_de_inocente.mp3",
   "bpm": 128.79,
+  "bpm2": {"from": 32, "bpm": 115.4},
   "first": 1.182,
   "duration": 191.217,
   "intro": 2,
