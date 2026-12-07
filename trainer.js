@@ -8,11 +8,12 @@ let cur = 0;
 let rate = 1;
 
 const marksKey = (id) => `trainerMarks:${id}`;
+let devOn = false;
 const getMarks = (id) => JSON.parse(localStorage.getItem(marksKey(id)) || "[]");
 // у нового трека без разметки темпа нет: его выводим из ручных меток (расстояние между «1» = 8 счётов)
 function trackStep(tr) {
   if (tr.bpm) return 60 / tr.bpm;
-  const m = getMarks(tr.id);
+  const m = devOn ? getMarks(tr.id) : [];
   if (m.length < 2) return 0;
   const gaps = m.slice(1).map((x, i) => x - m[i]).sort((a, b) => a - b);
   return gaps[Math.floor(gaps.length / 2)] / 8;
@@ -20,7 +21,7 @@ function trackStep(tr) {
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 // все «1» с номером восьмёрки внутри квадрата (rp); квадрат кончается там, где расстояние между «1» не равно 8 счётам
 function activeOnes(tr) {
-  const m = getMarks(tr.id);
+  const m = devOn ? getMarks(tr.id) : [];
   const step = trackStep(tr);
   if (m.length) {
     const out = [];
@@ -200,6 +201,7 @@ let seeking = false;
   };
   const setDev = (on) => {
     localStorage.setItem("trainerDev", on ? "1" : "0");
+    devOn = on;
     $("dev").style.display = on ? "" : "none";
     $("devmode").checked = on;
   };
