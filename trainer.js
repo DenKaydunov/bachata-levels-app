@@ -22,9 +22,6 @@ const activeOnes = (tr) => {
   const m = getMarks(tr.id);
   return m.length ? expandMarks(m, tr.step, audio.duration || 1e9) : tr.ones;
 };
-const shiftKey = (id) => `trainerShift:${id}`;
-const calib = () => Number($("calib").value) / 1000; // в реальных секундах
-const shift = () => Number(localStorage.getItem(shiftKey(tracks[cur].id)) || 0);
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 // считаем от ближайшей предыдущей «1»: после моста музыка сдвигается, и «1» встаёт в другое место
 function countAt(tr, pos) {
@@ -53,7 +50,6 @@ let select = function (i, play) {
   audio.playbackRate = rate;
   $("title").textContent = t.title;
   $("artist").textContent = t.artist || "";
-  $("shiftv").textContent = shift();
   renderList();
   updateTempo();
   if (play) audio.play();
@@ -74,11 +70,9 @@ function frame() {
   const t = tracks[cur];
   const step = 60 / t.bpm;
   // задержка вывода — реальное время, а позиция в треке идёт со скоростью rate
-  const pos = audio.currentTime - calib() * rate - shift() * step;
+  const pos = audio.currentTime;
   const playing = !audio.paused;
   const cnt = countAt(t, pos);
-  if (playing && $("voice").checked && cnt !== lastCnt) speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(String(cnt)), { lang: "ru-RU", rate: 2 }));
-  lastCnt = playing ? cnt : 0;
     document.querySelectorAll("#count span").forEach((s) => {
     s.classList.toggle("on", playing && Number(s.dataset.n) === cnt);
   });
@@ -91,7 +85,6 @@ function frame() {
 }
 
 let seeking = false;
-let lastCnt = 0;
 
 (async () => {
   buildCount();
@@ -103,10 +96,6 @@ let lastCnt = 0;
   const wanted = tracks.findIndex((t) => t.id === new URLSearchParams(location.search).get("track"));
   select(wanted >= 0 ? wanted : 0, false);
 
-  $("calib").value = localStorage.getItem("rhythmCalib") || 0;
-  const showCalib = () => ($("calibv").textContent = `${$("calib").value} мс`);
-  $("calib").oninput = () => { localStorage.setItem("rhythmCalib", $("calib").value); showCalib(); };
-  showCalib();
 
   $("play").onclick = () => (audio.paused ? audio.play() : audio.pause());
   audio.onplay = () => ($("play").textContent = "⏸");
@@ -123,12 +112,6 @@ let lastCnt = 0;
   audio.volume = $("vol").value / 100;
   $("slower").onclick = () => setRate(rate - 0.05);
   $("faster").onclick = () => setRate(rate + 0.05);
-  const setShift = (d) => {
-    localStorage.setItem(shiftKey(tracks[cur].id), shift() + d);
-    $("shiftv").textContent = shift();
-  };
-  $("shiftm").onclick = () => setShift(-1);
-  $("shiftp").onclick = () => setShift(1);
   document.addEventListener("keydown", (e) => {
     if (e.code === "Space" && e.target.tagName !== "INPUT") { e.preventDefault(); $("play").click(); }
   });
@@ -137,7 +120,7 @@ let lastCnt = 0;
     if (audio.paused) return;
     const id = tracks[cur].id;
     const m = getMarks(id).filter((x) => Math.abs(x - audio.currentTime) > 0.3);
-    m.push(Math.round((audio.currentTime - calib() * rate) * 1000) / 1000);
+    m.push(Math.round((audio.currentTime) * 1000) / 1000);
     m.sort((a, b) => a - b);
     localStorage.setItem(marksKey(id), JSON.stringify(m));
     showMarks();
