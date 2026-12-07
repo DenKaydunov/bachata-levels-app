@@ -132,12 +132,17 @@ function renderProfile(me) {
     <div class="card hero">
       <div class="avatar" style="background:hsl(${hue(u.id)},55%,50%)">${esc(initial(u.name))}</div>
       <div><div class="name">${esc(u.name || "Без имени")}</div>
-      <small>${u.username ? "@" + esc(u.username) : "ID " + u.id}</small></div>
+      <small>${u.username ? "@" + esc(u.username) : "ID " + u.id}</small>
+      ${me.teaching && me.teaching.length ? `<br><span class="badge" title="${esc(me.teaching.join(", "))}">👨‍🏫 Преподаватель</span>` : ""}</div>
     </div>
     <div class="card"><h3>Мои уровни</h3>${me.chats.map((c) => `
       <div class="row"><div>${esc(c.title)}${c.level && c.since ? `<br><small>с ${esc(c.since)}</small>` : ""}</div>
       <span class="badge ${c.level ? "" : "none"}" style="--c:${lvColor(c.level)}">${esc(lvl(c.level))}</span></div>`).join("") ||
       `<div class="muted">Бот пока не видел вас в чатах. Напишите что-нибудь в чате.</div>`}</div>
+    ${me.hw && me.hw.length ? `<div class="card"><h3>Домашка</h3>${me.hw.map((h) => `
+      <div class="row"><div>${esc(h.chat)}<br><small>выполнено ${h.done} из ${h.total} · баллы: ${h.points}</small></div>
+      <span class="badge ${h.done === h.total ? "" : "none"}">${Math.round((h.done / h.total) * 100)}%</span></div>
+      <div class="progress"><div style="width:${Math.round((h.done / h.total) * 100)}%"></div></div>`).join("")}</div>` : ""}
     <div class="card"><h3>Музыкальность</h3>${me.beat && me.beat.attempts ? `
       <div class="row"><div>Рекорд</div><span class="badge">${esc(me.beat.best)}%</span></div>
       <div class="row"><div>Попыток</div><b>${esc(me.beat.attempts)}</b></div>
@@ -456,7 +461,7 @@ function renderHwManage(box, sel) {
   const cs = $("hw-chat");
   if (cs) cs.onchange = () => { hwChat = Number(cs.value); hwData = null; hwManage = null; renderHw(); };
   on("hw-back", () => { hwView = "list"; hwData = null; hwManage = null; renderHw(); });
-  on("hw-new", () => { hwDraft = { title: "", body: "", kind: "quiz", quiz: [{ q: "", options: ["", ""], correct: 0 }], points: 10, min_level: "", published: true }; hwView = "edit"; renderHw(); });
+  on("hw-new", () => { hwDraft = { title: "", body: "", kind: "quiz", quiz: [{ q: "", options: ["", ""], correct: 0 }], points: 1, min_level: "", published: true }; hwView = "edit"; renderHw(); });
   on("hw-import", async () => {
     const text = prompt("Вставьте текст в формате «#HOMEWORK 1 ...»");
     if (!text) return;
