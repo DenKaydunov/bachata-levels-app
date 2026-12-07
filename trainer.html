@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Тренажёр счёта</title>
+<link rel="stylesheet" href="style.css?v=16">
+<style>
+  main { max-width: 560px; margin: 0 auto; padding: 16px 12px 40px; }
+  h1 { font-size: 26px; margin: 8px 0 12px; text-align: center; }
+  fieldset { border: 1px solid var(--line); border-radius: 14px; background: var(--card); margin: 0 0 12px; padding: 10px 12px 12px; }
+  legend { font-weight: 700; font-size: 13px; letter-spacing: .06em; padding: 0 6px; color: var(--hint); text-transform: uppercase; }
+  .count { display: flex; justify-content: space-between; align-items: center; margin: 6px 0 4px; }
+  .count span { flex: 1; text-align: center; font-size: 26px; color: var(--hint); transition: font-size .05s, color .05s; }
+  .count span.on { font-size: 64px; font-weight: 800; color: var(--text); }
+  .count span.pt { opacity: .7; }
+  .row2 { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; color: var(--hint); }
+  .row2 input[type=range] { margin: 0; padding: 0; flex: 1; }
+  .row2 input[type=checkbox] { width: auto; margin: 0; }
+  .song { font-size: 18px; font-weight: 700; }
+  .artist { color: var(--hint); font-size: 14px; margin-bottom: 8px; }
+  .player { display: flex; align-items: center; gap: 10px; }
+  .player .btn { width: 52px; height: 44px; padding: 0; flex: none; }
+  .tempo { display: flex; align-items: center; gap: 10px; }
+  .tempo .pct { font-size: 40px; font-weight: 300; min-width: 110px; }
+  .tempo .btn { width: auto; padding: 0 14px; height: 40px; }
+  .tracks .btn { margin-bottom: 6px; text-align: left; background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .tracks .btn.cur { border-color: var(--accent); }
+  .note { font-size: 13px; color: var(--hint); line-height: 1.4; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Тренажёр счёта</h1>
+
+  <fieldset>
+    <legend>Счёт</legend>
+    <div class="count" id="count"></div>
+    <div class="row2">Сдвиг счёта
+      <button class="btn" id="shiftm" style="width:auto;padding:0 12px;height:34px">−1</button>
+      <b id="shiftv">0</b>
+      <button class="btn" id="shiftp" style="width:auto;padding:0 12px;height:34px">+1</button>
+      <span style="flex:1"></span>
+    </div>
+    <div class="row2">Задержка <input type="range" id="calib" min="-250" max="250" step="5" value="0"><b id="calibv">0 мс</b></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Песня</legend>
+    <div class="song" id="title">–</div>
+    <div class="artist" id="artist"></div>
+    <div class="player">
+      <button class="btn" id="play">▶️</button>
+      <span id="cur">0:00</span>
+      <input type="range" id="seek" min="0" max="1000" value="0" style="flex:1;margin:0;padding:0">
+      <span id="dur">0:00</span>
+    </div>
+    <div class="row2">🔈 <input type="range" id="vol" min="0" max="100" value="80"> 🔊</div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Темп песни</legend>
+    <div class="tempo">
+      <span class="pct" id="pct">100%</span>
+      <button class="btn" id="slower">− Медленнее</button>
+      <button class="btn" id="faster">+ Быстрее</button>
+      <span id="bpm">130</span>
+    </div>
+  </fieldset>
+
+  <fieldset class="tracks">
+    <legend>Плейлист</legend>
+    <div id="list"></div>
+    <div class="row2"><input type="checkbox" id="auto" checked><label for="auto">переходить к следующей песне</label></div>
+  </fieldset>
+
+  <div class="note">Выберите песню, нажмите ▶️ — подсвечивается текущий счёт (4 и 8 — «точка»). Темп можно замедлить до 50% и ускорить до 150%, тон при этом не меняется. Если подсветка не совпадает со слухом, подвиньте «Сдвиг счёта» (если «1» в другом месте) или «Задержку» (Bluetooth-наушники дают 100–200 мс).</div>
+</main>
+<script src="trainer.js?v=1"></script>
+</body>
+</html>
