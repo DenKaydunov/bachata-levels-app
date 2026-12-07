@@ -52,6 +52,7 @@ function stateAt(tr, pos) {
   if (next && n > 7) n = 7;
   return {
     count: ((n % 8) + 8) % 8 + 1,
+    idx: j,
     intro: ones[j].rp < 0,
     eight: Math.max(ones[j].rp, 0) % 4,
     bridge: !!next && next.t - ones[j].t < 7.5 * step && Math.floor(n / 8) >= 0 && n >= 0,
@@ -130,12 +131,64 @@ function setRate(r) {
   updateTempo();
 }
 
+// структура песни: вступление / квадраты (по 4 восьмёрки) / мосты
+let structSig = "", blocks = [], blockOf = [];
+function buildStructure(tr) {
+  const ones = activeOnes(tr);
+  const step = trackStep(tr);
+  blocks = []; blockOf = [];
+  if (!ones.length || !step) return;
+  let run = 0, sq = 0, lastKey = null;
+  ones.forEach((o, i) => {
+    const next = ones[i + 1];
+    let kind, key;
+    if (o.rp < 0) { kind = "intro"; key = "intro"; }
+    else if (next && next.t - o.t < 7.5 * step) { kind = "bridge"; key = "bridge" + i; }
+    else { kind = "square"; if (o.rp === 0) run++; key = `sq${run}_${Math.floor(o.rp / 4)}`; }
+    if (key !== lastKey) {
+      blocks.push({ kind, start: o.t, first: i, n: 0, num: kind === "square" ? ++sq : 0 });
+      lastKey = key;
+    }
+    blocks[blocks.length - 1].n++;
+    blockOf.push(blocks.length - 1);
+  });
+  blocks.forEach((b, k) => { b.end = k + 1 < blocks.length ? blocks[k + 1].start : tr.duration || audio.duration || b.start; });
+  blocks[0].start = 0;
+  const box = $("struct");
+  box.innerHTML = "";
+  blocks.forEach((b, k) => {
+    const d = document.createElement("div");
+    d.className = `blk ${b.kind}`;
+    const name = b.kind === "intro" ? "Вступление" : b.kind === "bridge" ? "Мост" : `Квадрат ${b.num}`;
+    const dots = b.kind === "square" ? Array.from({ length: b.n }, () => "<i></i>").join("") : "";
+    d.innerHTML = `<span class="tm">${fmt(b.start)}</span><b>${name}</b><span class="dots">${dots}</span>`;
+    d.onclick = () => { audio.currentTime = b.start; };
+    box.appendChild(d);
+  });
+}
+function paintStructure(st) {
+  const bi = st.none ? -1 : blockOf[st.idx];
+  [...$("struct").children].forEach((d, k) => {
+    const on = k === bi;
+    d.classList.toggle("on", on);
+    d.classList.toggle("past", bi >= 0 && k < bi);
+    if (on) {
+      d.querySelectorAll("i").forEach((x, m) => x.classList.toggle("on", m <= st.idx - blocks[k].first));
+      const box = $("struct");
+      if (d.offsetTop < box.scrollTop || d.offsetTop + d.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = d.offsetTop - 40;
+    }
+  });
+}
+
 function frame() {
   const t = tracks[cur];
     // задержка вывода — реальное время, а позиция в треке идёт со скоростью rate
   const pos = audio.currentTime;
   const st = stateAt(t, pos) || { count: 0, eight: 0, bridge: false, none: true };
   const cnt = st.count;
+  const sig = `${t.id}|${devOn}|${devOn ? localStorage.getItem(marksKey(t.id)) : ""}|${audio.duration || 0}`;
+  if (sig !== structSig) { structSig = sig; buildStructure(t); }
+  paintStructure(st);
     document.querySelectorAll("#count span").forEach((s) => {
     s.classList.toggle("on", !st.none && Number(s.dataset.n) === cnt);
   });

@@ -7,6 +7,24 @@
 <link rel="stylesheet" href="style.css?v=16">
 <style>
   main { max-width: 560px; margin: 0 auto; padding: 16px 12px 40px; }
+  #structbox { display: none; }
+  @media (min-width: 980px) {
+    main { max-width: 1020px; display: grid; grid-template-columns: 560px 1fr; column-gap: 20px; align-items: start; }
+    main > h1 { grid-column: 1 / 3; }
+    main > fieldset { grid-column: 1; }
+    #structbox { display: block; grid-column: 2; grid-row: 2 / span 8; position: sticky; top: 12px; }
+  }
+  #struct { max-height: calc(100vh - 90px); overflow-y: auto; position: relative; }
+  .blk { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 6px; cursor: pointer; font-size: 14px; opacity: .6; }
+  .blk .tm { color: var(--hint); min-width: 38px; font-variant-numeric: tabular-nums; }
+  .blk .dots { margin-left: auto; display: flex; gap: 4px; }
+  .blk .dots i { width: 10px; height: 10px; border-radius: 3px; background: rgba(255,255,255,.15); }
+  .blk .dots i.on { background: var(--accent); }
+  .blk.bridge { border-color: #ff5c5c; color: #ff5c5c; }
+  .blk.intro { border-style: dashed; }
+  .blk.past { opacity: .35; }
+  .blk.on { opacity: 1; border-color: var(--accent); background: rgba(255, 64, 129, .18); }
+  .blk.bridge.on { background: rgba(255, 92, 92, .25); border-color: #ff5c5c; }
   h1 { font-size: 26px; margin: 8px 0 12px; text-align: center; }
   fieldset { border: 1px solid var(--line); border-radius: 14px; background: var(--card); margin: 0 0 12px; padding: 10px 12px 12px; }
   legend { font-weight: 700; font-size: 13px; letter-spacing: .06em; padding: 0 6px; color: var(--hint); text-transform: uppercase; }
@@ -63,6 +81,11 @@
     <div class="note" style="margin-top:8px">Квадрат — 4 восьмёрки (32 счёта): идём по периметру по часовой стрелке. На 7–8 четвёртой восьмёрки музыка готовит новую «1». Мост (4 счёта, красный столбик над квадратом) бывает между квадратами; после него новый квадрат начинается со счёта 1.</div>
   </fieldset>
 
+  <fieldset id="structbox">
+    <legend>Структура песни</legend>
+    <div id="struct"></div>
+  </fieldset>
+
   <fieldset>
     <legend>Песня</legend>
     <div class="song" id="title">–</div>
@@ -106,6 +129,6 @@
   <div class="row2"><input type="checkbox" id="devmode"><label for="devmode">режим разработчика (разметка «1» для новых треков)</label></div>
   <div class="note">Выберите песню, нажмите ▶️ — подсвечивается текущий счёт (4 и 8 — «точка»). Темп можно замедлить до 50% и ускорить до 150%, тон при этом не меняется. Если счёт не совпадает со слухом, поправьте метки «1» в разделе «Разметка».</div>
 </main>
-<script src="trainer.js?v=22"></script>
+<script src="trainer.js?v=23"></script>
 </body>
 </html>
