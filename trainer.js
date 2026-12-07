@@ -9,15 +9,7 @@ let rate = 1;
 
 const marksKey = (id) => `trainerMarks:${id}`;
 const getMarks = (id) => JSON.parse(localStorage.getItem(marksKey(id)) || "[]");
-// из ручных меток строим все «1»: каждые 8 счётов, до следующей метки (мост = короткий отрезок)
-function expandMarks(marks, step, duration) {
-  const out = [];
-  marks.forEach((m, i) => {
-    const end = i + 1 < marks.length ? marks[i + 1] : duration;
-    for (let x = m; x < end - step / 2; x += 8 * step) out.push(x);
-  });
-  return out;
-}
+const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 // все «1» с номером восьмёрки внутри квадрата (rp); квадрат кончается там, где расстояние между «1» не равно 8 счётам
 function activeOnes(tr) {
   const m = getMarks(tr.id);
