@@ -44,7 +44,7 @@ function activeOnes(tr) {
   (tr.breaks || []).forEach((b) => { for (let k = 0; k < b.eights; k++) brk.add(b.from + k); });
   let rp = 0;
   return tr.ones.map((x, i) => {
-    if (i < introOf(tr)) return { t: x, rp: -1 };
+    if (i < introOf(tr)) return { t: x, rp: -1, ri: i };
     if (brk.has(i)) return { t: x, rp: -2 };
     rp = i > introOf(tr) && !brk.has(i - 1) && Math.abs(x - tr.ones[i - 1] - 8 * stepAt(tr, i - 1)) < stepAt(tr, i - 1) / 2 ? rp + 1 : 0;
     return { t: x, rp };
@@ -69,7 +69,7 @@ function stateAt(tr, pos) {
     idx: j,
     intro: ones[j].rp < 0,
     brk: ones[j].rp === -2,
-    eight: Math.max(ones[j].rp, 0) % 4,
+    eight: (ones[j].rp === -1 ? ones[j].ri : Math.max(ones[j].rp, 0)) % 4,
     bridge: !!next && next.t - ones[j].t < 7.5 * st && Math.floor(n / 8) >= 0 && n >= 0,
   };
 }
@@ -176,7 +176,7 @@ function buildStructure(tr) {
     const d = document.createElement("div");
     d.className = `blk k-${b.kind}`;
     const name = b.kind === "intro" ? "Вступление" : b.kind === "break" ? "Проигрыш" : b.kind === "bridge" ? "Мост" : `Квадрат ${b.num}`;
-    const dots = b.kind === "square" ? Array.from({ length: b.n }, () => "<i></i>").join("") : "";
+    const dots = b.kind === "square" || b.kind === "intro" ? Array.from({ length: b.n }, () => "<i></i>").join("") : "";
     d.innerHTML = `<span class="tm">${fmt(b.start)}</span><b>${name}</b><span class="dots">${dots}</span>`;
     d.onclick = () => { audio.currentTime = b.start; };
     box.appendChild(d);
