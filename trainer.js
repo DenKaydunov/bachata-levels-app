@@ -34,10 +34,14 @@ function activeOnes(tr) {
     });
     return out;
   }
+  // проигрыш: восьмёрки вне квадрата (breaks в json: [{from, eights}])
+  const brk = new Set();
+  (tr.breaks || []).forEach((b) => { for (let k = 0; k < b.eights; k++) brk.add(b.from + k); });
   let rp = 0;
   return tr.ones.map((x, i) => {
     if (i < introOf(tr)) return { t: x, rp: -1 };
-    rp = i > introOf(tr) && Math.abs(x - tr.ones[i - 1] - 8 * step) < step / 2 ? rp + 1 : 0;
+    if (brk.has(i)) return { t: x, rp: -2 };
+    rp = i > introOf(tr) && !brk.has(i - 1) && Math.abs(x - tr.ones[i - 1] - 8 * step) < step / 2 ? rp + 1 : 0;
     return { t: x, rp };
   });
 }
@@ -58,6 +62,7 @@ function stateAt(tr, pos) {
     count: ((n % 8) + 8) % 8 + 1,
     idx: j,
     intro: ones[j].rp < 0,
+    brk: ones[j].rp === -2,
     eight: Math.max(ones[j].rp, 0) % 4,
     bridge: !!next && next.t - ones[j].t < 7.5 * step && Math.floor(n / 8) >= 0 && n >= 0,
   };
@@ -146,7 +151,8 @@ function buildStructure(tr) {
   ones.forEach((o, i) => {
     const next = ones[i + 1];
     let kind, key;
-    if (o.rp < 0) { kind = "intro"; key = "intro"; }
+    if (o.rp === -1) { kind = "intro"; key = "intro"; }
+    else if (o.rp === -2) { kind = "break"; key = "break" + (blocks.length && blocks[blocks.length - 1].kind === "break" && lastKey !== null && String(lastKey).startsWith("break") ? lastKey.slice(5) : i); }
     else if (next && next.t - o.t < 7.5 * step) { kind = "bridge"; key = "bridge" + i; }
     else { kind = "square"; if (o.rp === 0) run++; key = `sq${run}_${Math.floor(o.rp / 4)}`; }
     if (key !== lastKey) {
@@ -163,7 +169,7 @@ function buildStructure(tr) {
   blocks.forEach((b, k) => {
     const d = document.createElement("div");
     d.className = `blk k-${b.kind}`;
-    const name = b.kind === "intro" ? "Вступление" : b.kind === "bridge" ? "Мост" : `Квадрат ${b.num}`;
+    const name = b.kind === "intro" ? "Вступление" : b.kind === "break" ? "Проигрыш" : b.kind === "bridge" ? "Мост" : `Квадрат ${b.num}`;
     const dots = b.kind === "square" ? Array.from({ length: b.n }, () => "<i></i>").join("") : "";
     d.innerHTML = `<span class="tm">${fmt(b.start)}</span><b>${name}</b><span class="dots">${dots}</span>`;
     d.onclick = () => { audio.currentTime = b.start; };
@@ -210,7 +216,7 @@ function frame() {
   document.querySelectorAll("#square .arr").forEach((a) => a.classList.toggle("on", !off && !st.bridge && Number(a.dataset.e) === st.eight));
   document.querySelectorAll("#square .br").forEach((c) => c.classList.toggle("on", !off && st.bridge && Number(c.dataset.k) === ((cnt - 1) % 4) + 1));
   $("square").classList.toggle("isbridge", !off && !st.intro && st.bridge);
-  $("sqeight").textContent = !st.none ? (st.intro ? "Вступление" : st.bridge ? "МОСТ" : `${st.eight + 1} / 4`) : "–";
+  $("sqeight").textContent = !st.none ? (st.brk ? "Проигрыш" : st.intro ? "Вступление" : st.bridge ? "МОСТ" : `${st.eight + 1} / 4`) : "–";
   $("sqnote").textContent = st.pre ? "" : st.none ? "разметки нет" : st.bridge ? "бридж: 4 счёта, дальше новый квадрат с «1»" : st.eight === 3 && cnt >= 7 ? "подводка к новому квадрату" : "восьмёрка";
   if (audio.duration) {
     $("cur").textContent = fmt(audio.currentTime);
@@ -228,7 +234,7 @@ let seeking = false;
   const ids = await (await fetch("tracks.json", { cache: "no-cache" })).json();
   tracks = await Promise.all(ids.map(async (id) => {
     const info = await (await fetch(`${id}.json`, { cache: "no-cache" })).json();
-    return { id, title: info.title || id, artist: info.artist || "", audio: info.audio, bpm: info.bpm || null, ones: info.ones || [], intro: info.intro || 0 };
+    return { id, title: info.title || id, artist: info.artist || "", audio: info.audio, bpm: info.bpm || null, ones: info.ones || [], intro: info.intro || 0, breaks: info.breaks || [] };
   }));
   const wanted = tracks.findIndex((t) => t.id === new URLSearchParams(location.search).get("track"));
   select(wanted >= 0 ? wanted : 0, false);
