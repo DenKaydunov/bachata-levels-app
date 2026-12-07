@@ -44,8 +44,8 @@ function activeOnes(tr) {
   (tr.breaks || []).forEach((b) => { for (let k = 0; k < b.eights; k++) brk.add(b.from + k); });
   let rp = 0;
   return tr.ones.map((x, i) => {
-    if (i < introOf(tr)) return { t: x, rp: -1, ri: i };
     if (brk.has(i)) return { t: x, rp: -2 };
+    if (i < introOf(tr)) return { t: x, rp: -1, ri: i };
     rp = i > introOf(tr) && !brk.has(i - 1) && Math.abs(x - tr.ones[i - 1] - 8 * stepAt(tr, i - 1)) < stepAt(tr, i - 1) / 2 ? rp + 1 : 0;
     return { t: x, rp };
   });
