@@ -153,16 +153,16 @@ function buildStructure(tr) {
   const step = trackStep(tr);
   blocks = []; blockOf = [];
   if (!ones.length || !step) return;
-  let run = 0, sq = 0, lastKey = null;
+  let run = 0, sq = 0, ni = 0, lastKey = null;
   ones.forEach((o, i) => {
     const next = ones[i + 1];
     let kind, key;
-    if (o.rp === -1) { kind = "intro"; key = "intro"; }
+    if (o.rp === -1) { kind = "intro"; key = "intro" + Math.floor(o.ri / 4); }
     else if (o.rp === -2) { kind = "break"; key = "break" + (blocks.length && blocks[blocks.length - 1].kind === "break" && lastKey !== null && String(lastKey).startsWith("break") ? lastKey.slice(5) : i); }
     else if (next && next.t - o.t < 7.5 * stepAt(tr, i)) { kind = "bridge"; key = "bridge" + i; }
     else { kind = "square"; if (o.rp === 0) run++; key = `sq${run}_${Math.floor(o.rp / 4)}`; }
     if (key !== lastKey) {
-      blocks.push({ kind, start: o.t, first: i, n: 0, num: kind === "square" ? ++sq : 0 });
+      blocks.push({ kind, start: o.t, first: i, n: 0, num: kind === "square" ? ++sq : kind === "intro" ? ++ni : 0 });
       lastKey = key;
     }
     blocks[blocks.length - 1].n++;
@@ -175,7 +175,7 @@ function buildStructure(tr) {
   blocks.forEach((b, k) => {
     const d = document.createElement("div");
     d.className = `blk k-${b.kind}`;
-    const name = b.kind === "intro" ? "Вступление" : b.kind === "break" ? "Проигрыш" : b.kind === "bridge" ? "Мост" : `Квадрат ${b.num}`;
+    const name = b.kind === "intro" ? (introOf(tr) > 4 ? `Вступление ${b.num}` : "Вступление") : b.kind === "break" ? "Проигрыш" : b.kind === "bridge" ? "Мост" : `Квадрат ${b.num}`;
     const dots = b.kind === "square" || b.kind === "intro" ? Array.from({ length: b.n }, () => "<i></i>").join("") : "";
     d.innerHTML = `<span class="tm">${fmt(b.start)}</span><b>${name}</b><span class="dots">${dots}</span>`;
     d.onclick = () => { audio.currentTime = b.start; };
