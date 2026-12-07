@@ -133,22 +133,21 @@ function frame() {
   const t = tracks[cur];
     // задержка вывода — реальное время, а позиция в треке идёт со скоростью rate
   const pos = audio.currentTime;
-  const playing = !audio.paused;
   const st = stateAt(t, pos) || { count: 0, eight: 0, bridge: false, none: true };
   const cnt = st.count;
     document.querySelectorAll("#count span").forEach((s) => {
-    s.classList.toggle("on", playing && !st.none && Number(s.dataset.n) === cnt);
+    s.classList.toggle("on", !st.none && Number(s.dataset.n) === cnt);
   });
   const cur8 = st.intro ? -1 : st.eight * 8 + cnt - 1;
   document.querySelectorAll("#square .c:not(.br)").forEach((c) => {
     const i = Number(c.dataset.i);
-    c.classList.toggle("on", playing && !st.none && !st.intro && !st.bridge && i === cur8);
-    c.classList.toggle("done", playing && !st.none && !st.intro && (st.bridge || i < cur8));
+    c.classList.toggle("on", !st.none && !st.intro && !st.bridge && i === cur8);
+    c.classList.toggle("done", !st.none && !st.intro && (st.bridge || i < cur8));
   });
-  document.querySelectorAll("#square .arr").forEach((a) => a.classList.toggle("on", playing && !st.none && !st.intro && !st.bridge && Number(a.dataset.e) === st.eight));
-  document.querySelectorAll("#square .br").forEach((c) => c.classList.toggle("on", playing && !st.none && st.bridge && Number(c.dataset.k) === ((cnt - 1) % 4) + 1));
-  $("sqeight").textContent = playing && !st.none ? (st.intro ? "Вступление" : `${st.eight + 1} / 4`) : "–";
-  $("sqnote").textContent = st.none ? (playing ? "разметки нет" : "") : playing ? (st.bridge ? "мост" : st.eight === 3 && cnt >= 7 ? "подводка к новому квадрату" : "восьмёрка") : "";
+  document.querySelectorAll("#square .arr").forEach((a) => a.classList.toggle("on", !st.none && !st.intro && !st.bridge && Number(a.dataset.e) === st.eight));
+  document.querySelectorAll("#square .br").forEach((c) => c.classList.toggle("on", !st.none && st.bridge && Number(c.dataset.k) === ((cnt - 1) % 4) + 1));
+  $("sqeight").textContent = !st.none ? (st.intro ? "Вступление" : `${st.eight + 1} / 4`) : "–";
+  $("sqnote").textContent = st.none ? "разметки нет" : st.bridge ? "мост" : st.eight === 3 && cnt >= 7 ? "подводка к новому квадрату" : "восьмёрка";
   if (audio.duration) {
     $("cur").textContent = fmt(audio.currentTime);
     $("dur").textContent = fmt(audio.duration);
