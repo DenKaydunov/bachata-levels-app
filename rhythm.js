@@ -1,0 +1,163 @@
+const $ = (id) => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+const TRACK = Q.get("track") || "demo_bachata";
+const SHIFT = parseInt(Q.get("shift") || "0", 10); // сдвиг «1» в битах, если догадка неверна
+const MAX_MISSES = 5;
+const MISS_PENALTY = 3;
+const REWARD_MAX = 10;
+const REWARD_MIN = 1;
+const DECAY_PER_SEC = 0.5; // чем дольше думаем, тем меньше награда
+const LEVELS = [[1], [5], [3], [7], [2], [8], [1, 5], [3, 7], [2, 6], [1, 3, 5, 7], [2, 4, 6, 8], [1, 2, 3], [4, 5, 6, 7], [1, 3, 4, 6, 8]];
+
+let grid = null; // { step, first, duration }
+let audio = null;
+let loops = 0;
+let lastAudioTime = 0;
+let playing = false;
+
+let lvl, misses, score, win, levelStart, levelMisses, got, cycle;
+
+const calib = () => Number($("calib").value) / 1000;
+const songTime = () => loops * grid.duration + audio.currentTime;
+const beatTime = (k) => grid.first + k * grid.step + calib();
+const countOf = (k) => (((k % 8) + 8) % 8) + 1;
+const need = () => LEVELS[lvl];
+
+// окно попадания сужается с уровнем; первые уровни показывают счёт
+const windowFor = (i) => Math.max(0.08, 0.19 - 0.008 * i);
+const countVisible = () => $("showcount").checked && lvl < 3;
+const rewardNow = () => {
+  const base = Math.max(REWARD_MIN, REWARD_MAX - (performance.now() - levelStart) / 1000 * DECAY_PER_SEC);
+  return Math.max(0, Math.round(base - MISS_PENALTY * levelMisses));
+};
+
+function buildCount() {
+  $("count").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8]
+    .map((n) => `<span data-n="${n}" class="${n % 4 === 0 ? "pt" : ""}">${n}</span>`).join("");
+}
+
+function renderTarget() {
+  const n = need();
+  $("task").textContent = n.length > 1 ? "Попади в указанные счета за одну восьмёрку" : "Попади в указанный счёт";
+  $("target").innerHTML = n.map((c) => (got.has(c) ? `<span style="opacity:.35">${c}</span>` : c)).join(" · ");
+}
+
+function startLevel() {
+  win = windowFor(lvl);
+  got = new Set(); cycle = null; levelMisses = 0;
+  levelStart = performance.now();
+  renderTarget();
+  render();
+}
+
+function render() {
+  $("lvl").textContent = `${lvl + 1} / ${LEVELS.length}`;
+  $("reward").textContent = playing ? rewardNow() : REWARD_MAX;
+  $("miss").textContent = `${misses} / ${MAX_MISSES}`;
+  $("score").textContent = score;
+}
+
+function verdict(kind, text) {
+  const v = $("verdict");
+  v.className = kind;
+  v.textContent = text;
+}
+
+function miss(text) {
+  if (!playing) return;
+  misses++; levelMisses++;
+  got = new Set(); cycle = null;
+  verdict("miss", `${text} (−${MISS_PENALTY})`);
+  navigator.vibrate?.(60);
+  renderTarget();
+  render();
+  if (misses >= MAX_MISSES) gameOver(false);
+}
+
+function hit(c, dt) {
+  const a = Math.abs(dt);
+  const ms = Math.round(dt * 1000);
+  const word = a <= 0.04 ? "Идеально!" : a <= 0.09 ? "Хорошо" : "Неплохо";
+  got.add(c);
+  verdict(a <= 0.04 ? "perfect" : a <= 0.09 ? "good" : "ok", `${word} ${ms > 0 ? "+" : ""}${ms} мс`);
+  if (got.size >= need().length) {
+    const r = rewardNow();
+    score += r;
+    verdict("good", `Уровень пройден: +${r}`);
+    if (++lvl >= LEVELS.length) return gameOver(true);
+    startLevel();
+    return;
+  }
+  renderTarget();
+  render();
+}
+
+function tap() {
+  if (!playing) return start();
+  const t = songTime();
+  const k = Math.round((t - grid.first - calib()) / grid.step);
+  const dt = t - beatTime(k);
+  const c = countOf(k);
+  if (Math.abs(dt) <= win && need().includes(c) && !got.has(c)) {
+    const cyc = Math.floor(k / 8);
+    if (cycle !== cyc) { cycle = cyc; got = new Set(); }
+    hit(c, dt);
+  } else {
+    miss(Math.abs(dt) > win ? "Мимо бита" : need().includes(c) ? "Уже было" : `Это счёт ${c}`);
+  }
+}
+
+function frame() {
+  if (!playing) return;
+  if (audio.currentTime < lastAudioTime - 1) loops++; // трек зациклился
+  lastAudioTime = audio.currentTime;
+  const t = songTime();
+  const k = Math.round((t - grid.first - calib()) / grid.step);
+  document.querySelectorAll("#count span").forEach((s) => {
+    const on = countVisible() && Number(s.dataset.n) === countOf(k) && Math.abs(t - beatTime(k)) < 0.09;
+    s.classList.toggle("on", on);
+    s.style.visibility = countVisible() || !$("showcount").checked ? "visible" : "hidden";
+  });
+  // восьмёрка прошла, а не все счета набраны: начинаем заново без штрафа
+  if (cycle !== null && k > cycle * 8 + 8) { got = new Set(); cycle = null; renderTarget(); }
+  $("reward").textContent = rewardNow();
+  requestAnimationFrame(frame);
+}
+
+function start() {
+  lvl = 0; misses = 0; score = 0;
+  verdict("", "");
+  loops = 0; lastAudioTime = 0;
+  // стартуем со случайного места трека, но не в самом конце
+  audio.currentTime = Math.random() * Math.max(0, grid.duration - 30);
+  audio.play().then(() => {
+    playing = true;
+    $("tap").textContent = "👆 Клик (Пробел)";
+    startLevel();
+    requestAnimationFrame(frame);
+  });
+}
+
+function gameOver(won) {
+  playing = false;
+  audio.pause();
+  $("tap").textContent = `${won ? "🏆 Победа! Все уровни пройдены" : "Игра окончена"}: ${score} очков. Ещё раз?`;
+  document.querySelectorAll("#count span").forEach((s) => s.classList.remove("on"));
+  render();
+}
+
+(async () => {
+  buildCount();
+  const info = await (await fetch(`${TRACK}.json`)).json();
+  grid = { step: 60 / info.bpm, first: info.first + SHIFT * (60 / info.bpm), duration: info.duration };
+  audio = new Audio(info.audio || `${TRACK}.wav`);
+  audio.loop = true;
+  $("calib").value = localStorage.getItem("rhythmCalib") || 0;
+  const showCalib = () => ($("calibv").textContent = `${$("calib").value} мс`);
+  $("calib").oninput = () => { localStorage.setItem("rhythmCalib", $("calib").value); showCalib(); };
+  showCalib();
+  $("tap").addEventListener("pointerdown", (e) => { e.preventDefault(); tap(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "Space" && !e.repeat) { e.preventDefault(); tap(); }
+  });
+})();

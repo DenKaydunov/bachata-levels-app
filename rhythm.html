@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Попади в ритм (PoC)</title>
+<link rel="stylesheet" href="style.css?v=16">
+<style>
+  main { max-width: 520px; margin: 0 auto; padding: 16px 12px 40px; text-align: center; }
+  h1 { font-size: 26px; margin: 8px 0 4px; }
+  .target { font-size: 96px; font-weight: 800; line-height: 1; margin: 6px 0; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .count { display: flex; justify-content: center; gap: 6px; margin: 14px 0; }
+  .count span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700;
+    background: var(--card); border: 1px solid var(--line); color: var(--hint); transition: background .06s, color .06s, transform .06s; }
+  .count span.on { background: var(--accent); color: #fff; transform: scale(1.25); }
+  .count span.pt { border-style: dashed; }
+  #tap { height: 120px; font-size: 22px; touch-action: manipulation; user-select: none; }
+  .stats { display: flex; gap: 8px; margin: 14px 0; }
+  .stats div { flex: 1; padding: 8px 4px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); font-size: 12px; color: var(--hint); }
+  .stats b { display: block; font-size: 20px; color: var(--text); }
+  #verdict { min-height: 30px; font-size: 20px; font-weight: 700; }
+  .perfect { color: #34d399; } .good { color: #38bdf8; } .ok { color: #ffb020; } .miss { color: #ff5c5c; }
+  .row2 { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; color: var(--hint); }
+  .row2 input[type=range] { margin: 0; padding: 0; flex: 1; }
+  .row2 input[type=checkbox] { width: auto; margin: 0; }
+  .note { font-size: 13px; color: var(--hint); margin-top: 18px; line-height: 1.4; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Попади в ритм!</h1>
+  <div class="muted" id="sub">Бачата · демо-трек (120 BPM)</div>
+  <div class="card">
+    <div class="muted" id="task">Попади в указанный счёт</div>
+    <div class="target" id="target">–</div>
+    <div class="count" id="count"></div>
+    <div id="verdict"></div>
+  </div>
+  <button class="btn" id="tap">▶️ Старт</button>
+  <div class="stats">
+    <div>уровень<b id="lvl">1 / 1</b></div>
+    <div>награда за уровень<b id="reward">10</b></div>
+    <div>промахов<b id="miss">0 / 5</b></div>
+    <div>очков<b id="score">0</b></div>
+  </div>
+  <div class="row2"><input type="checkbox" id="showcount" checked><label for="showcount">показывать счёт (на высоких уровнях скрывается сам)</label></div>
+  <div class="row2">Задержка <input type="range" id="calib" min="-250" max="250" step="5" value="0"><b id="calibv">0 мс</b></div>
+  <div class="note">Нажмите на кнопку (или пробел) ровно на названном счёте. Если счетов несколько — нужно попасть во все за одну восьмёрку. Чем дольше думаете, тем меньше награда за уровень; каждый промах отнимает 3 очка от неё. 5 промахов — игра окончена, пройдены все уровни — победа. Трек стартует с случайного места. На 4 и 8 — «точка» (пунктирные кружки).
+  Если кажется, что вы попадаете раньше или позже, подвиньте «Задержку» (Bluetooth-наушники дают 100–200 мс).</div>
+</main>
+<script src="rhythm.js?v=3"></script>
+</body>
+</html>
