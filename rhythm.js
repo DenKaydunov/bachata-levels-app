@@ -157,7 +157,7 @@ function gameOver(won, manual) {
 
 (async () => {
   buildCount();
-  const info = await (await fetch(`${TRACK}.json`)).json();
+  const info = await (await fetch(`${TRACK}.json`, { cache: "no-cache" })).json();
   grid = { step: 60 / info.bpm, first: info.first + SHIFT * (60 / info.bpm), duration: info.duration };
   $("song").textContent = `${info.artist ? "👤 " + info.artist + " — " : ""}🎵 ${info.title || TRACK}`;
   $("stop").onclick = () => playing && gameOver(false, true);
