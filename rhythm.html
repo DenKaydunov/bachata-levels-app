@@ -25,6 +25,17 @@
   .row2 input[type=checkbox] { width: auto; margin: 0; }
   .note { font-size: 13px; color: var(--hint); margin-top: 18px; line-height: 1.4; }
 </style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+// в Telegram: на телефоне открываем во весь экран
+(function () {
+  const tg = window.Telegram && Telegram.WebApp;
+  if (!tg) return;
+  tg.ready();
+  tg.expand();
+  if (["android", "ios"].includes(tg.platform) && tg.requestFullscreen) { try { tg.requestFullscreen(); } catch (e) {} }
+})();
+</script>
 </head>
 <body>
 <main>
