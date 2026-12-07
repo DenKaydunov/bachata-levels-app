@@ -118,6 +118,10 @@ function buildCount() {
 }
 
 function renderList() {
+  const pick = $("pick");
+  pick.innerHTML = tracks.map((t, i) => `<option value="${i}">${t.title}</option>`).join("");
+  pick.value = String(cur);
+  pick.onchange = () => select(Number(pick.value), false);
   $("list").innerHTML = tracks.map((t, i) =>
     `<button class="btn ${i === cur ? "cur" : ""}" data-i="${i}">🎵 ${t.title}${t.artist ? ` — ${t.artist}` : ""}</button>`).join("");
   $("list").querySelectorAll("button").forEach((b) => (b.onclick = () => select(Number(b.dataset.i), false)));
@@ -128,7 +132,6 @@ let select = function (i, play) {
   const t = tracks[i];
   audio.src = t.audio;
   audio.playbackRate = rate;
-  $("title").textContent = t.title;
   $("artist").textContent = t.artist || "";
   renderList();
   updateTempo();
