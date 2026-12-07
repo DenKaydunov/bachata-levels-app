@@ -26,20 +26,16 @@
   .tempo .btn { width: auto; padding: 0 14px; height: 40px; }
   .tracks .btn { margin-bottom: 6px; text-align: left; background: transparent; color: var(--text); border: 1px solid var(--line); }
   .tracks .btn.cur { border-color: var(--accent); }
-  .square { display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(9, auto); gap: 3px; max-width: 420px; margin: 4px auto; }
+  .square { display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(13, auto); gap: 3px; max-width: 420px; margin: 4px auto; }
   .square .c { aspect-ratio: 1; display: grid; place-items: center; font-weight: 700; font-size: 15px; border-radius: 6px;
     background: var(--card); border: 1px solid var(--line); color: var(--hint); transition: background .06s, transform .06s; }
   .square .c.pt { color: #ff5c5c; }
   .square .c.acc { background: rgba(255, 92, 92, .22); }
   .square .c.done { opacity: .45; }
+  .square .c.br { border: 2px solid #ff5c5c; color: #ff5c5c; }
+  .square .c.br.on { background: #ff5c5c; color: #fff; }
   .square .c.on { background: var(--accent); color: #fff; transform: scale(1.15); opacity: 1; z-index: 1; }
-  .bridge { text-align: center; margin: 10px 0 0; font-size: 12px; color: var(--hint); }
-  .bridge div { display: flex; justify-content: center; gap: 6px; margin: 6px 0; }
-  .bridge span { width: 44px; height: 44px; display: grid; place-items: center; font-size: 20px; font-weight: 800; border-radius: 8px;
-    background: rgba(209, 150, 40, .25); color: #d19628; transition: background .06s, transform .06s; }
-  .bridge span.on { background: #d19628; color: #fff; transform: scale(1.12); }
-  .bridge.live b { color: #d19628; }
-  .sq-mid { grid-area: 2 / 2 / 9 / 9; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .sq-mid { grid-area: 6 / 2 / 13 / 9; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .sq-mid b { font-size: 42px; }
   .sq-mid span { color: var(--hint); font-size: 14px; min-height: 20px; }
   .note { font-size: 13px; color: var(--hint); line-height: 1.4; }
@@ -59,8 +55,7 @@
     <div class="square" id="square">
       <div class="sq-mid"><b id="sqeight">–</b><span id="sqnote"></span></div>
     </div>
-    <div class="bridge" id="bridge"><b>МОСТ (бридж)</b><div><span>1</span><span>2</span><span>3</span><span>4</span></div><i>↓ новый квадрат (счёт 1)</i></div>
-    <div class="note" style="margin-top:8px">Квадрат — 4 восьмёрки (32 счёта): идём по периметру по часовой стрелке. На 7–8 четвёртой восьмёрки музыка готовит новую «1». Между квадратами бывает мост на 4 счёта.</div>
+    <div class="note" style="margin-top:8px">Квадрат — 4 восьмёрки (32 счёта): идём по периметру по часовой стрелке. На 7–8 четвёртой восьмёрки музыка готовит новую «1». Мост (4 счёта, красный столбик над квадратом) бывает между квадратами; после него новый квадрат начинается со счёта 1.</div>
   </fieldset>
 
   <fieldset>
@@ -86,8 +81,8 @@
     </div>
   </fieldset>
 
-  <fieldset>
-    <legend>Разметка «1»</legend>
+  <fieldset id="dev" style="display:none">
+    <legend>Разметка «1» · режим разработчика</legend>
     <div class="row2">Включите песню и нажимайте «Это 1» на начале каждого квадрата (и после моста): дальше «1» ставятся каждые 8 счётов.</div>
     <div class="row2">
       <button class="btn" id="mark" style="width:auto;padding:0 14px;height:40px">Это 1 (M)</button>
@@ -103,8 +98,9 @@
     <div class="row2"><input type="checkbox" id="auto" checked><label for="auto">переходить к следующей песне</label></div>
   </fieldset>
 
+  <div class="row2"><input type="checkbox" id="devmode"><label for="devmode">режим разработчика (разметка «1» для новых треков)</label></div>
   <div class="note">Выберите песню, нажмите ▶️ — подсвечивается текущий счёт (4 и 8 — «точка»). Темп можно замедлить до 50% и ускорить до 150%, тон при этом не меняется. Если счёт не совпадает со слухом, поправьте метки «1» в разделе «Разметка».</div>
 </main>
-<script src="trainer.js?v=10"></script>
+<script src="trainer.js?v=12"></script>
 </body>
 </html>

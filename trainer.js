@@ -9,21 +9,30 @@ let rate = 1;
 
 const marksKey = (id) => `trainerMarks:${id}`;
 const getMarks = (id) => JSON.parse(localStorage.getItem(marksKey(id)) || "[]");
+// у нового трека без разметки темпа нет: его выводим из ручных меток (расстояние между «1» = 8 счётов)
+function trackStep(tr) {
+  if (tr.bpm) return 60 / tr.bpm;
+  const m = getMarks(tr.id);
+  if (m.length < 2) return 0;
+  const gaps = m.slice(1).map((x, i) => x - m[i]).sort((a, b) => a - b);
+  return gaps[Math.floor(gaps.length / 2)] / 8;
+}
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 // все «1» с номером восьмёрки внутри квадрата (rp); квадрат кончается там, где расстояние между «1» не равно 8 счётам
 function activeOnes(tr) {
   const m = getMarks(tr.id);
+  const step = trackStep(tr);
   if (m.length) {
     const out = [];
     m.forEach((x, i) => {
       const end = i + 1 < m.length ? m[i + 1] : audio.duration || 1e9;
-      for (let j = 0, p = x; p < end - tr.step / 2; j++, p += 8 * tr.step) out.push({ t: p, rp: j });
+      for (let j = 0, p = x; p < end - (step || 1) / 2; j++, p += 8 * (step || 1e9)) out.push({ t: p, rp: j });
     });
     return out;
   }
   let rp = 0;
   return tr.ones.map((x, i) => {
-    rp = i && Math.abs(x - tr.ones[i - 1] - 8 * tr.step) < tr.step / 2 ? rp + 1 : 0;
+    rp = i && Math.abs(x - tr.ones[i - 1] - 8 * step) < step / 2 ? rp + 1 : 0;
     return { t: x, rp };
   });
 }
@@ -31,23 +40,25 @@ function activeOnes(tr) {
 // считаем от ближайшей предыдущей «1»: после моста музыка сдвигается, и «1» встаёт в другое место
 function stateAt(tr, pos) {
   const ones = activeOnes(tr);
+  const step = trackStep(tr);
+  if (!ones.length || !step) return null;
   let j = 0;
-  for (let i = 0; i < ones.length; i++) { if (ones[i].t <= pos + tr.step / 2) j = i; else break; }
-  const n = Math.round((pos - ones[j].t) / tr.step);
+  for (let i = 0; i < ones.length; i++) { if (ones[i].t <= pos + step / 2) j = i; else break; }
+  const n = Math.round((pos - ones[j].t) / step);
   const next = ones[j + 1];
   return {
     count: ((n % 8) + 8) % 8 + 1,
     eight: ones[j].rp % 4,
-    bridge: !!next && next.t - ones[j].t < 7.5 * tr.step && Math.floor(n / 8) >= 0 && n >= 0,
+    bridge: !!next && next.t - ones[j].t < 7.5 * step && Math.floor(n / 8) >= 0 && n >= 0,
   };
 }
 
 // клетки квадрата по периметру: сверху вправо, справа вниз, снизу влево, слева вверх
 const SQ = [];
-for (let i = 0; i < 8; i++) SQ.push([0, i + 1]);
-for (let i = 0; i < 8; i++) SQ.push([i + 1, 8]);
-for (let i = 0; i < 8; i++) SQ.push([8, 7 - i]);
-for (let i = 0; i < 8; i++) SQ.push([7 - i, 0]);
+for (let i = 0; i < 8; i++) SQ.push([4, i + 1]);
+for (let i = 0; i < 8; i++) SQ.push([i + 5, 8]);
+for (let i = 0; i < 8; i++) SQ.push([12, 7 - i]);
+for (let i = 0; i < 8; i++) SQ.push([11 - i, 0]);
 function buildSquare() {
   SQ.forEach(([r, c], i) => {
     const n = (i % 8) + 1;
@@ -58,6 +69,15 @@ function buildSquare() {
     d.textContent = n;
     $("square").appendChild(d);
   });
+  // мост — столбик из 4 клеток над левым верхним углом: 1 снизу, 4 сверху
+  for (let k = 1; k <= 4; k++) {
+    const d = document.createElement("div");
+    d.className = "c br";
+    d.style.gridArea = `${4 - k + 1} / 1`;
+    d.dataset.k = k;
+    d.textContent = k;
+    $("square").appendChild(d);
+  }
 }
 
 function buildCount() {
@@ -85,7 +105,7 @@ let select = function (i, play) {
 
 function updateTempo() {
   $("pct").textContent = `${Math.round(rate * 100)}%`;
-  $("bpm").textContent = `⏱ ${Math.round(tracks[cur].bpm * rate)}`;
+  $("bpm").textContent = tracks[cur].bpm ? `⏱ ${Math.round(tracks[cur].bpm * rate)}` : "";
 }
 
 function setRate(r) {
@@ -96,25 +116,23 @@ function setRate(r) {
 
 function frame() {
   const t = tracks[cur];
-  const step = 60 / t.bpm;
-  // задержка вывода — реальное время, а позиция в треке идёт со скоростью rate
+    // задержка вывода — реальное время, а позиция в треке идёт со скоростью rate
   const pos = audio.currentTime;
   const playing = !audio.paused;
-  const st = stateAt(t, pos);
+  const st = stateAt(t, pos) || { count: 0, eight: 0, bridge: false, none: true };
   const cnt = st.count;
     document.querySelectorAll("#count span").forEach((s) => {
-    s.classList.toggle("on", playing && Number(s.dataset.n) === cnt);
+    s.classList.toggle("on", playing && !st.none && Number(s.dataset.n) === cnt);
   });
   const cur8 = st.eight * 8 + cnt - 1;
-  document.querySelectorAll("#square .c").forEach((c) => {
+  document.querySelectorAll("#square .c:not(.br)").forEach((c) => {
     const i = Number(c.dataset.i);
-    c.classList.toggle("on", playing && !st.bridge && i === cur8);
-    c.classList.toggle("done", playing && (st.bridge || i < cur8));
+    c.classList.toggle("on", playing && !st.none && !st.bridge && i === cur8);
+    c.classList.toggle("done", playing && !st.none && (st.bridge || i < cur8));
   });
-  $("bridge").classList.toggle("live", playing && st.bridge);
-  document.querySelectorAll("#bridge span").forEach((s, i) => s.classList.toggle("on", playing && st.bridge && i === (cnt - 1) % 4));
-  $("sqeight").textContent = playing ? `${st.eight + 1} / 4` : "–";
-  $("sqnote").textContent = playing ? (st.bridge ? "мост" : st.eight === 3 && cnt >= 7 ? "подводка к новому квадрату" : "восьмёрка") : "";
+  document.querySelectorAll("#square .br").forEach((c) => c.classList.toggle("on", playing && !st.none && st.bridge && Number(c.dataset.k) === ((cnt - 1) % 4) + 1));
+  $("sqeight").textContent = playing && !st.none ? `${st.eight + 1} / 4` : "–";
+  $("sqnote").textContent = st.none ? (playing ? "разметки нет" : "") : playing ? (st.bridge ? "мост" : st.eight === 3 && cnt >= 7 ? "подводка к новому квадрату" : "восьмёрка") : "";
   if (audio.duration) {
     $("cur").textContent = fmt(audio.currentTime);
     $("dur").textContent = fmt(audio.duration);
@@ -131,7 +149,7 @@ let seeking = false;
   const ids = await (await fetch("tracks.json")).json();
   tracks = await Promise.all(ids.map(async (id) => {
     const info = await (await fetch(`${id}.json`)).json();
-    return { id, title: info.title || id, artist: info.artist || "", audio: info.audio, bpm: info.bpm, first: info.first, step: 60 / info.bpm, ones: info.ones || [info.first] };
+    return { id, title: info.title || id, artist: info.artist || "", audio: info.audio, bpm: info.bpm || null, ones: info.ones || [] };
   }));
   const wanted = tracks.findIndex((t) => t.id === new URLSearchParams(location.search).get("track"));
   select(wanted >= 0 ? wanted : 0, false);
@@ -165,6 +183,13 @@ let seeking = false;
     localStorage.setItem(marksKey(id), JSON.stringify(m));
     showMarks();
   };
+  const setDev = (on) => {
+    localStorage.setItem("trainerDev", on ? "1" : "0");
+    $("dev").style.display = on ? "" : "none";
+    $("devmode").checked = on;
+  };
+  $("devmode").onchange = () => setDev($("devmode").checked);
+  setDev(new URLSearchParams(location.search).get("dev") === "1" || localStorage.getItem("trainerDev") === "1");
   $("mark").onclick = mark;
   $("unmark").onclick = () => { localStorage.removeItem(marksKey(tracks[cur].id)); showMarks(); };
   $("copymarks").onclick = () => navigator.clipboard?.writeText(JSON.stringify({ track: tracks[cur].id, marks: getMarks(tracks[cur].id) }));
