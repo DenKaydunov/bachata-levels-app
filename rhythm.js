@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
-const TRACK = Q.get("track") || "dance";
+const TRACK = Q.get("track") || "were_going_to_dance";
 const SHIFT = parseInt(Q.get("shift") || "0", 10); // сдвиг «1» в битах, если догадка неверна
 const MAX_MISSES = 5;
 const MISS_PENALTY = 3;
