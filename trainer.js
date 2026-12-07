@@ -158,7 +158,7 @@ function buildStructure(tr) {
   box.innerHTML = "";
   blocks.forEach((b, k) => {
     const d = document.createElement("div");
-    d.className = `blk ${b.kind}`;
+    d.className = `blk k-${b.kind}`;
     const name = b.kind === "intro" ? "Вступление" : b.kind === "bridge" ? "Мост" : `Квадрат ${b.num}`;
     const dots = b.kind === "square" ? Array.from({ length: b.n }, () => "<i></i>").join("") : "";
     d.innerHTML = `<span class="tm">${fmt(b.start)}</span><b>${name}</b><span class="dots">${dots}</span>`;
