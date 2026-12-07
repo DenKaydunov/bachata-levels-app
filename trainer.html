@@ -32,6 +32,8 @@
   .square .c.pt { color: #ff5c5c; }
   .square .c.acc { background: rgba(255, 92, 92, .22); }
   .square .c.done { opacity: .45; }
+  .arr { font-weight: 800; font-size: 15px; color: var(--hint); white-space: nowrap; transition: color .1s; }
+  .arr.on { color: var(--accent); }
   .square .c.br { border: 2px solid #ff5c5c; color: #ff5c5c; }
   .square .c.br.on { background: #ff5c5c; color: #fff; }
   .square .c.on { background: var(--accent); color: #fff; transform: scale(1.15); opacity: 1; z-index: 1; }
@@ -101,6 +103,6 @@
   <div class="row2"><input type="checkbox" id="devmode"><label for="devmode">режим разработчика (разметка «1» для новых треков)</label></div>
   <div class="note">Выберите песню, нажмите ▶️ — подсвечивается текущий счёт (4 и 8 — «точка»). Темп можно замедлить до 50% и ускорить до 150%, тон при этом не меняется. Если счёт не совпадает со слухом, поправьте метки «1» в разделе «Разметка».</div>
 </main>
-<script src="trainer.js?v=12"></script>
+<script src="trainer.js?v=13"></script>
 </body>
 </html>

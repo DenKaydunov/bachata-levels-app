@@ -69,6 +69,17 @@ function buildSquare() {
     d.textContent = n;
     $("square").appendChild(d);
   });
+  // стрелки восьмёрок в углах, как на рисунке: куда идёт счёт
+  [["→ 1", 6, 2, "start"], ["↓ 2", 6, 8, "end"], ["3 ←", 12, 8, "end"], ["↑ 4", 12, 2, "start"]].forEach(([txt, r, c, al], e) => {
+    const d = document.createElement("div");
+    d.className = "arr";
+    d.style.gridArea = `${r} / ${c}`;
+    d.style.justifySelf = al;
+    d.style.alignSelf = e < 2 ? "start" : "end";
+    d.dataset.e = e;
+    d.textContent = txt;
+    $("square").appendChild(d);
+  });
   // мост — столбик из 4 клеток над левым верхним углом: 1 снизу, 4 сверху
   for (let k = 1; k <= 4; k++) {
     const d = document.createElement("div");
@@ -130,6 +141,7 @@ function frame() {
     c.classList.toggle("on", playing && !st.none && !st.bridge && i === cur8);
     c.classList.toggle("done", playing && !st.none && (st.bridge || i < cur8));
   });
+  document.querySelectorAll("#square .arr").forEach((a) => a.classList.toggle("on", playing && !st.none && !st.bridge && Number(a.dataset.e) === st.eight));
   document.querySelectorAll("#square .br").forEach((c) => c.classList.toggle("on", playing && !st.none && st.bridge && Number(c.dataset.k) === ((cnt - 1) % 4) + 1));
   $("sqeight").textContent = playing && !st.none ? `${st.eight + 1} / 4` : "–";
   $("sqnote").textContent = st.none ? (playing ? "разметки нет" : "") : playing ? (st.bridge ? "мост" : st.eight === 3 && cnt >= 7 ? "подводка к новому квадрату" : "восьмёрка") : "";
