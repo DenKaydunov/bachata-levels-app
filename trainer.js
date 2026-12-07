@@ -11,7 +11,13 @@ const shiftKey = (id) => `trainerShift:${id}`;
 const calib = () => Number($("calib").value) / 1000; // в реальных секундах
 const shift = () => Number(localStorage.getItem(shiftKey(tracks[cur].id)) || 0);
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-const countOf = (k) => (((k % 8) + 8) % 8) + 1;
+// считаем от ближайшей предыдущей «1»: после моста музыка сдвигается, и «1» встаёт в другое место
+function countAt(tr, pos) {
+  let one = tr.ones[0];
+  for (const o of tr.ones) { if (o <= pos + tr.step / 2) one = o; else break; }
+  const n = Math.round((pos - one) / tr.step);
+  return ((n % 8) + 8) % 8 + 1;
+}
 
 function buildCount() {
   $("count").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8]
@@ -52,11 +58,11 @@ function frame() {
   const t = tracks[cur];
   const step = 60 / t.bpm;
   // задержка вывода — реальное время, а позиция в треке идёт со скоростью rate
-  const pos = audio.currentTime - calib() * rate - t.first - shift() * step;
-  const k = Math.round(pos / step);
+  const pos = audio.currentTime - calib() * rate - shift() * step;
+  const cnt = countAt(t, pos);
   const playing = !audio.paused;
   document.querySelectorAll("#count span").forEach((s) => {
-    s.classList.toggle("on", playing && pos >= -step / 2 && Number(s.dataset.n) === countOf(k));
+    s.classList.toggle("on", playing && Number(s.dataset.n) === cnt);
   });
   if (audio.duration) {
     $("cur").textContent = fmt(audio.currentTime);
@@ -73,7 +79,7 @@ let seeking = false;
   const ids = await (await fetch("tracks.json")).json();
   tracks = await Promise.all(ids.map(async (id) => {
     const info = await (await fetch(`${id}.json`)).json();
-    return { id, title: info.title || id, artist: info.artist || "", audio: info.audio, bpm: info.bpm, first: info.first };
+    return { id, title: info.title || id, artist: info.artist || "", audio: info.audio, bpm: info.bpm, first: info.first, step: 60 / info.bpm, ones: info.ones || [info.first] };
   }));
   const wanted = tracks.findIndex((t) => t.id === new URLSearchParams(location.search).get("track"));
   select(wanted >= 0 ? wanted : 0, false);

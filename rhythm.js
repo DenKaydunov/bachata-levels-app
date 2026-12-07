@@ -20,7 +20,14 @@ let lvl, misses, score, win, levelStart, levelMisses, got, cycle;
 const calib = () => Number($("calib").value) / 1000;
 const songTime = () => loops * grid.duration + audio.currentTime;
 const beatTime = (k) => grid.first + k * grid.step + calib();
-const countOf = (k) => (((k % 8) + 8) % 8) + 1;
+let onesK = [0]; // индексы битов сетки, на которых «1» (после мостов сдвигаются)
+const oneBefore = (k) => {
+  let r = onesK[0];
+  for (const o of onesK) { if (o <= k) r = o; else break; }
+  return r;
+};
+const countOf = (k) => ((((k - oneBefore(k)) % 8) + 8) % 8) + 1;
+const cycleOf = (k) => oneBefore(k) + 8 * Math.floor((k - oneBefore(k)) / 8);
 const need = () => LEVELS[lvl];
 
 // окно попадания сужается с уровнем; первые уровни показывают счёт
@@ -99,7 +106,7 @@ function tap() {
   const dt = t - beatTime(k);
   const c = countOf(k);
   if (Math.abs(dt) <= win && need().includes(c) && !got.has(c)) {
-    const cyc = Math.floor(k / 8);
+    const cyc = cycleOf(k);
     if (cycle !== cyc) { cycle = cyc; got = new Set(); }
     hit(c, dt);
   } else {
@@ -119,7 +126,7 @@ function frame() {
     s.style.visibility = countVisible() || !$("showcount").checked ? "visible" : "hidden";
   });
   // восьмёрка прошла, а не все счета набраны: начинаем заново без штрафа
-  if (cycle !== null && k > cycle * 8 + 8) { got = new Set(); cycle = null; renderTarget(); }
+  if (cycle !== null && k > cycle + 8) { got = new Set(); cycle = null; renderTarget(); }
   $("reward").textContent = rewardNow();
   requestAnimationFrame(frame);
 }
@@ -154,6 +161,7 @@ function gameOver(won, manual) {
   grid = { step: 60 / info.bpm, first: info.first + SHIFT * (60 / info.bpm), duration: info.duration };
   $("song").textContent = `${info.artist ? "👤 " + info.artist + " — " : ""}🎵 ${info.title || TRACK}`;
   $("stop").onclick = () => playing && gameOver(false, true);
+  if (info.ones) onesK = info.ones.map((t) => Math.round((t - grid.first) / grid.step));
   audio = new Audio(info.audio || `${TRACK}.wav`);
   audio.loop = true;
   $("calib").value = localStorage.getItem("rhythmCalib") || 0;
