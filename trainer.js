@@ -9,6 +9,9 @@ let rate = 1;
 
 const marksKey = (id) => `trainerMarks:${id}`;
 let devOn = false;
+const introKey = (id) => `trainerIntro:${id}`;
+// вступление: ручная отметка начала 1-го квадрата важнее значения из json
+const introOf = (tr) => { const v = localStorage.getItem(introKey(tr.id)); return v !== null ? Number(v) : tr.intro || 0; };
 const getMarks = (id) => JSON.parse(localStorage.getItem(marksKey(id)) || "[]");
 // у нового трека без разметки темпа нет: его выводим из ручных меток (расстояние между «1» = 8 счётов)
 function trackStep(tr) {
@@ -33,8 +36,8 @@ function activeOnes(tr) {
   }
   let rp = 0;
   return tr.ones.map((x, i) => {
-    if (i < (tr.intro || 0)) return { t: x, rp: -1 };
-    rp = i > (tr.intro || 0) && Math.abs(x - tr.ones[i - 1] - 8 * step) < step / 2 ? rp + 1 : 0;
+    if (i < introOf(tr)) return { t: x, rp: -1 };
+    rp = i > introOf(tr) && Math.abs(x - tr.ones[i - 1] - 8 * step) < step / 2 ? rp + 1 : 0;
     return { t: x, rp };
   });
 }
@@ -190,7 +193,7 @@ function frame() {
   const pos = audio.currentTime;
   const st = stateAt(t, pos) || { count: 0, eight: 0, bridge: false, none: true };
   const cnt = st.count;
-  const sig = `${t.id}|${devOn}|${devOn ? localStorage.getItem(marksKey(t.id)) : ""}|${audio.duration || 0}`;
+  const sig = `${t.id}|${devOn}|${devOn ? localStorage.getItem(marksKey(t.id)) : ""}|${audio.duration || 0}|${introOf(t)}`;
   if (sig !== structSig) { structSig = sig; buildStructure(t); }
   paintStructure(st);
     document.querySelectorAll("#count span").forEach((s) => {
@@ -266,6 +269,29 @@ let seeking = false;
   $("devmode").onchange = () => setDev($("devmode").checked);
   setDev(new URLSearchParams(location.search).get("dev") === "1" || localStorage.getItem("trainerDev") === "1");
   $("mark").onclick = mark;
+  const showSq = () => {
+    const tr = tracks[cur];
+    const n = introOf(tr);
+    $("sqstart").textContent = tr.ones[n] !== undefined ? `квадрат с ${fmt(tr.ones[n])} (вступление: ${n})` : "не задано";
+  };
+  const markSquare = () => {
+    const tr = tracks[cur];
+    const step = trackStep(tr);
+    if (!tr.ones.length || !step) return;
+    let i = tr.ones.findIndex((x) => x >= audio.currentTime - step / 2);
+    if (i < 0) i = tr.ones.length - 1;
+    localStorage.setItem(introKey(tr.id), String(i));
+    showSq();
+  };
+  $("sqmark").onclick = markSquare;
+  $("sqcopy").onclick = () => {
+    const out = {};
+    tracks.forEach((tr) => { if (localStorage.getItem(introKey(tr.id)) !== null) out[tr.id] = { intro: introOf(tr), t: tr.ones[introOf(tr)] }; });
+    navigator.clipboard?.writeText(JSON.stringify(out));
+    $("sqstart").textContent = `скопировано: ${Object.keys(out).length} песен`;
+  };
+  $("sqreset").onclick = () => { localStorage.removeItem(introKey(tracks[cur].id)); showSq(); };
+  setInterval(() => { if (devOn) showSq(); }, 500);
   $("unmark").onclick = () => { localStorage.removeItem(marksKey(tracks[cur].id)); showMarks(); };
   $("copymarks").onclick = () => navigator.clipboard?.writeText(JSON.stringify({ track: tracks[cur].id, marks: getMarks(tracks[cur].id) }));
   document.addEventListener("keydown", (e) => { if (e.code === "KeyM") mark(); });
