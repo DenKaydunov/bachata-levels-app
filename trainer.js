@@ -147,8 +147,8 @@ function frame() {
   });
   document.querySelectorAll("#square .arr").forEach((a) => a.classList.toggle("on", playing && !st.none && !st.intro && !st.bridge && Number(a.dataset.e) === st.eight));
   document.querySelectorAll("#square .br").forEach((c) => c.classList.toggle("on", playing && !st.none && st.bridge && Number(c.dataset.k) === ((cnt - 1) % 4) + 1));
-  $("sqeight").textContent = playing && !st.none ? (st.intro ? "вступление" : `${st.eight + 1} / 4`) : "–";
-  $("sqnote").textContent = st.none ? (playing ? "разметки нет" : "") : playing ? (st.intro ? "проигрыш перед первым квадратом" : st.bridge ? "мост" : st.eight === 3 && cnt >= 7 ? "подводка к новому квадрату" : "восьмёрка") : "";
+  $("sqeight").textContent = playing && !st.none ? (st.intro ? "Вступление" : `${st.eight + 1} / 4`) : "–";
+  $("sqnote").textContent = st.none ? (playing ? "разметки нет" : "") : playing ? (st.bridge ? "мост" : st.eight === 3 && cnt >= 7 ? "подводка к новому квадрату" : "восьмёрка") : "";
   if (audio.duration) {
     $("cur").textContent = fmt(audio.currentTime);
     $("dur").textContent = fmt(audio.duration);
