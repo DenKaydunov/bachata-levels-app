@@ -109,7 +109,7 @@ function buildCount() {
 function renderList() {
   $("list").innerHTML = tracks.map((t, i) =>
     `<button class="btn ${i === cur ? "cur" : ""}" data-i="${i}">🎵 ${t.title}${t.artist ? ` — ${t.artist}` : ""}</button>`).join("");
-  $("list").querySelectorAll("button").forEach((b) => (b.onclick = () => select(Number(b.dataset.i), true)));
+  $("list").querySelectorAll("button").forEach((b) => (b.onclick = () => select(Number(b.dataset.i), false)));
 }
 
 let select = function (i, play) {
