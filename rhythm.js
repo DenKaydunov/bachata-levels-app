@@ -49,12 +49,14 @@ function buildLevels() {
   return out;
 }
 
+let allTracks = [];
 let grid = null; // { step, first, duration }
 let audio = null;
 let loops = 0;
 let lastAudioTime = 0;
 let playing = false;
 
+let curTrack = null;
 let lvl, misses, score, win, levelStart, levelMisses, got, cycle;
 
 let rate = 1;
@@ -73,9 +75,10 @@ const need = () => LEVELS[lvl].need;
 
 // окно попадания сужается с уровнем; первые уровни показывают счёт
 const windowFor = (i) => Math.max(0.08, 0.19 - 0.008 * i);
-const countVisible = () => $("showcount").checked && lvl < 3 && LEVELS[lvl].group === undefined || ($("showcount").checked && lvl < 3);
+const countVisible = () => $("showcount").checked && lvl < 3;
 const rewardNow = () => {
-  const base = Math.max(REWARD_MIN, REWARD_MAX - (performance.now() - levelStart) / 1000 * DECAY_PER_SEC);
+  const max = LEVELS[lvl].pts || REWARD_MAX;
+  const base = Math.max(REWARD_MIN, max - Math.max(0, performance.now() - levelStart) / 1000 * DECAY_PER_SEC);
   return Math.max(0, Math.round(base - MISS_PENALTY * levelMisses));
 };
 
@@ -90,11 +93,38 @@ function renderTarget() {
   $("target").innerHTML = n.map((c) => (got.has(c) ? `<span style="opacity:.35">${c}</span>` : c)).join(" · ");
 }
 
-function startLevel() {
+async function loadTrack(id) {
+  const info = await (await fetch(`${id}.json`, { cache: "no-cache" })).json();
+  grid = { step: 60 / info.bpm, first: info.first + SHIFT * (60 / info.bpm), duration: info.duration };
+  onesK = info.ones ? info.ones.map((t) => Math.round((t - grid.first) / grid.step)) : [0];
+  $("song").textContent = `${info.artist ? "👤 " + info.artist + " — " : ""}🎵 ${info.title || id}`;
+  audio.src = info.audio || `${id}.wav`;
+  loops = 0; lastAudioTime = 0;
+  await new Promise((r) => { audio.onloadedmetadata = r; });
+  audio.currentTime = Math.random() * Math.max(0, grid.duration - 30);
+}
+
+let pauseUntil = 0; // «послушай немного»: тапы не считаются
+async function startLevel() {
+  const lv = LEVELS[lvl];
   win = windowFor(lvl);
   got = new Set(); cycle = null; levelMisses = 0;
-  levelStart = performance.now();
   renderTarget();
+  if (lv.group !== undefined || lv.speed !== undefined) {
+    if (lv.group !== undefined && trackIds[lv.group] !== curTrack) {
+      pauseUntil = Infinity;
+      verdict("good", "Загружаю песню…");
+      await loadTrack(trackIds[lv.group]);
+      curTrack = trackIds[lv.group];
+      if (playing) audio.play();
+    }
+    if (lv.speed !== undefined) { rate = lv.speed; audio.playbackRate = rate; }
+    if (lv.label) {
+      verdict("good", lv.label);
+      pauseUntil = performance.now() + 5 * grid.step * 1000 / rate;
+    } else pauseUntil = 0;
+  }
+  levelStart = Math.max(performance.now(), pauseUntil === Infinity ? 0 : pauseUntil);
   render();
 }
 
@@ -144,7 +174,8 @@ function tap() {
   if (!playing) return start();
   const t = songTime();
   const k = Math.round((t - grid.first - calib()) / grid.step);
-  const dt = t - beatTime(k);
+  if (performance.now() < pauseUntil) return;
+  const dt = (t - beatTime(k)) / rate;
   const c = countOf(k);
   if (Math.abs(dt) <= win && need().includes(c) && !got.has(c)) {
     const cyc = cycleOf(k);
@@ -172,19 +203,21 @@ function frame() {
   requestAnimationFrame(frame);
 }
 
-function start() {
+async function start() {
   lvl = 0; misses = 0; score = 0;
   verdict("", "");
-  loops = 0; lastAudioTime = 0;
-  // стартуем со случайного места трека, но не в самом конце
-  audio.currentTime = Math.random() * Math.max(0, grid.duration - 30);
-  audio.play().then(() => {
-    playing = true;
-    $("stop").style.display = "";
-    $("tap").textContent = "👆 Клик (Пробел)";
-    startLevel();
-    requestAnimationFrame(frame);
-  });
+  LEVELS = buildLevels();
+  // группы песен: первая — выбранная, остальные случайные из списка
+  const rest = allTracks.filter((t) => t !== TRACK).sort(() => Math.random() - 0.5);
+  trackIds = [TRACK, ...[0, 1, 2].map((i) => rest[i % Math.max(1, rest.length)] || TRACK)];
+  curTrack = null; rate = 1; audio.playbackRate = 1;
+  playing = true;
+  $("stop").style.display = "";
+  $("tap").textContent = "👆 Клик (Пробел)";
+  audio.play().catch(() => {}); // сразу, пока жив жест пользователя (iOS)
+  await startLevel();
+  audio.play().catch(() => {});
+  requestAnimationFrame(frame);
 }
 
 function gameOver(won, manual) {
@@ -198,13 +231,12 @@ function gameOver(won, manual) {
 
 (async () => {
   buildCount();
-  const info = await (await fetch(`${TRACK}.json`, { cache: "no-cache" })).json();
-  grid = { step: 60 / info.bpm, first: info.first + SHIFT * (60 / info.bpm), duration: info.duration };
-  $("song").textContent = `${info.artist ? "👤 " + info.artist + " — " : ""}🎵 ${info.title || TRACK}`;
-  $("stop").onclick = () => playing && gameOver(false, true);
-  if (info.ones) onesK = info.ones.map((t) => Math.round((t - grid.first) / grid.step));
-  audio = new Audio(info.audio || `${TRACK}.wav`);
+  allTracks = await (await fetch("tracks.json", { cache: "no-cache" })).json();
+  audio = new Audio();
   audio.loop = true;
+  await loadTrack(TRACK);
+  curTrack = TRACK;
+  $("stop").onclick = () => playing && gameOver(false, true);
   $("calib").value = localStorage.getItem("rhythmCalib") || 0;
   const showCalib = () => ($("calibv").textContent = `${$("calib").value} мс`);
   $("calib").oninput = () => { localStorage.setItem("rhythmCalib", $("calib").value); showCalib(); };
