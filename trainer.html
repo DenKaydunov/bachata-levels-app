@@ -41,7 +41,7 @@
   .pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; user-select: none; }
   .pick .chev { color: var(--hint); font-size: 16px; transition: transform .15s; }
   .pick.open .chev { transform: rotate(180deg); }
-  #picklist { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; max-height: 50vh; overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+  #picklist { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; max-height: 50vh; overflow-y: auto; background: #2a1a44; border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
   #picklist[hidden] { display: none; }
   #picklist div { padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 15px; }
   #picklist div.cur { background: rgba(255,255,255,.08); color: var(--accent); }
@@ -127,6 +127,7 @@
       <button class="btn" id="faster" title="Быстрее">+</button>
       <span id="bpm">130</span>
     </div>
+    <div class="row2"><input type="checkbox" id="auto" checked><label for="auto">переходить к следующей песне</label></div>
   </fieldset>
 
   <fieldset>
@@ -159,15 +160,9 @@
     <div class="row2"><button class="btn" id="copymarks" style="width:auto;padding:0 14px;height:34px">Скопировать метки</button></div>
   </fieldset>
 
-  <fieldset class="tracks">
-    <legend>Плейлист</legend>
-    <div id="list"></div>
-    <div class="row2"><input type="checkbox" id="auto" checked><label for="auto">переходить к следующей песне</label></div>
-  </fieldset>
-
   <div class="row2"><input type="checkbox" id="devmode"><label for="devmode">режим разработчика (разметка «1» для новых треков)</label></div>
   <div class="note">Выберите песню, нажмите ▶️ — подсвечивается текущий счёт (4 и 8 — «точка»). Темп можно замедлить до 50% и ускорить до 150%, тон при этом не меняется. Если счёт не совпадает со слухом, поправьте метки «1» в разделе «Разметка».</div>
 </main>
-<script src="trainer.js?v=40"></script>
+<script src="trainer.js?v=41"></script>
 </body>
 </html>
