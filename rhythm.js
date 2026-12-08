@@ -7,7 +7,47 @@ const MISS_PENALTY = 3;
 const REWARD_MAX = 10;
 const REWARD_MIN = 1;
 const DECAY_PER_SEC = 0.5; // чем дольше думаем, тем меньше награда
-const LEVELS = [[1], [5], [3], [7], [2], [8], [1, 5], [3, 7], [2, 6], [1, 3, 5, 7], [2, 4, 6, 8], [1, 2, 3], [4, 5, 6, 7], [1, 3, 4, 6, 8]];
+const SPEED_UP = 1.2;
+// как в Agua: одиночные счета → быстрее → новая песня → наборы счетов; batch = 7 случайных счетов подряд
+const PLAN = [
+  { need: [1], group: 0, label: "Поймай ритм и начнём!" },
+  { need: [5] }, { need: [3] }, { need: [7] }, { need: [2] }, { need: [6] }, { need: [4] }, { need: [8] },
+  { need: [1], speed: SPEED_UP, label: "А если немного побыстрее?" },
+  { batch: 7 },
+  { need: [1], group: 1, speed: 1, label: "Пора сменить пластинку!" },
+  { batch: 7 },
+  { need: [1], speed: SPEED_UP, label: "И прибавим скорости!" },
+  { batch: 7 },
+  { need: [1, 2, 3, 4, 5, 6, 7, 8], group: 2, speed: 1, label: "Следующий трек! Попади во все счета" },
+  { need: [1, 5] }, { need: [2, 5, 8] }, { need: [1, 4, 7] }, { need: [1, 3, 5, 7] }, { need: [2, 4, 6, 8] },
+  { need: [1, 2, 3, 5, 6, 7] },
+  { need: [1, 6], speed: SPEED_UP, label: "А если так?" },
+  { need: [2, 4] }, { need: [2, 3, 6, 8], pts: 15 }, { need: [3, 5] }, { need: [2, 4, 5, 7], pts: 15 },
+  { need: [1, 4, 5, 8], group: 3, speed: 1, label: "Финальная песня!" },
+  { need: [3, 4, 7], pts: 15 }, { need: [1, 2, 4, 6, 7], pts: 15 },
+  { need: [2, 8], speed: SPEED_UP, label: "Финал на повышенной скорости" },
+  { need: [1, 3, 6, 8], pts: 20 }, { need: [2, 3, 5, 7, 8], pts: 20 },
+];
+let LEVELS = [];
+let trackIds = []; // песни по группам (меняются в ходе игры)
+
+function buildLevels() {
+  const out = [];
+  let prev = 1;
+  PLAN.forEach((l) => {
+    if (l.batch) {
+      const pool = [1, 2, 3, 4, 5, 6, 7, 8].filter((c) => c !== prev);
+      for (let i = 0; i < l.batch; i++) {
+        const j = Math.floor(Math.random() * pool.length);
+        const c = pool.splice(j, 1)[0];
+        out.push({ need: [c] });
+        if (!pool.length) pool.push(...[1, 2, 3, 4, 5, 6, 7, 8].filter((x) => x !== c));
+        prev = c;
+      }
+    } else { out.push(l); prev = l.need[l.need.length - 1]; }
+  });
+  return out;
+}
 
 let grid = null; // { step, first, duration }
 let audio = null;
@@ -17,7 +57,8 @@ let playing = false;
 
 let lvl, misses, score, win, levelStart, levelMisses, got, cycle;
 
-const calib = () => Number($("calib").value) / 1000;
+let rate = 1;
+const calib = () => (Number($("calib").value) / 1000) * rate;
 const songTime = () => loops * grid.duration + audio.currentTime;
 const beatTime = (k) => grid.first + k * grid.step + calib();
 let onesK = [0]; // индексы битов сетки, на которых «1» (после мостов сдвигаются)
@@ -28,11 +69,11 @@ const oneBefore = (k) => {
 };
 const countOf = (k) => ((((k - oneBefore(k)) % 8) + 8) % 8) + 1;
 const cycleOf = (k) => oneBefore(k) + 8 * Math.floor((k - oneBefore(k)) / 8);
-const need = () => LEVELS[lvl];
+const need = () => LEVELS[lvl].need;
 
 // окно попадания сужается с уровнем; первые уровни показывают счёт
 const windowFor = (i) => Math.max(0.08, 0.19 - 0.008 * i);
-const countVisible = () => $("showcount").checked && lvl < 3;
+const countVisible = () => $("showcount").checked && lvl < 3 && LEVELS[lvl].group === undefined || ($("showcount").checked && lvl < 3);
 const rewardNow = () => {
   const base = Math.max(REWARD_MIN, REWARD_MAX - (performance.now() - levelStart) / 1000 * DECAY_PER_SEC);
   return Math.max(0, Math.round(base - MISS_PENALTY * levelMisses));
