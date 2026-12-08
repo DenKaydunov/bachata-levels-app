@@ -118,10 +118,15 @@ function buildCount() {
 }
 
 function renderList() {
-  const pick = $("pick");
-  pick.innerHTML = tracks.map((t, i) => `<option value="${i}">${t.title}</option>`).join("");
-  pick.value = String(cur);
-  pick.onchange = () => select(Number(pick.value), false);
+  const pick = $("pick"), pl = $("picklist");
+  $("title").textContent = tracks[cur].title;
+  pl.innerHTML = tracks.map((t, i) => `<div data-i="${i}" class="${i === cur ? "cur" : ""}">${t.title}${t.artist ? ` — ${t.artist}` : ""}</div>`).join("");
+  pl.querySelectorAll("div").forEach((d) => (d.onclick = () => { pl.hidden = true; pick.classList.remove("open"); select(Number(d.dataset.i), false); }));
+  pick.onclick = () => { pl.hidden = !pl.hidden; pick.classList.toggle("open", !pl.hidden); };
+  if (!window.__pickClose) {
+    window.__pickClose = true;
+    document.addEventListener("click", (e) => { if (!e.target.closest(".pickwrap")) { $("picklist").hidden = true; $("pick").classList.remove("open"); } });
+  }
   $("list").innerHTML = tracks.map((t, i) =>
     `<button class="btn ${i === cur ? "cur" : ""}" data-i="${i}">🎵 ${t.title}${t.artist ? ` — ${t.artist}` : ""}</button>`).join("");
   $("list").querySelectorAll("button").forEach((b) => (b.onclick = () => select(Number(b.dataset.i), false)));
