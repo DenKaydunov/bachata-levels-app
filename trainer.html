@@ -48,9 +48,10 @@
   .artist { color: var(--hint); font-size: 14px; margin-bottom: 8px; }
   .player { display: flex; align-items: center; gap: 10px; }
   .player .btn { width: 52px; height: 44px; padding: 0; flex: none; }
-  .tempo { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
-  .tempo .pct { font-size: 36px; font-weight: 300; min-width: 90px; }
-  .tempo .btn { width: auto; padding: 0 12px; height: 40px; white-space: nowrap; }
+  .tempo { display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; margin-top: 6px; font-size: 14px; color: var(--hint); }
+  .tempo .lbl { margin-right: auto; }
+  .tempo .pct { font-size: 20px; font-weight: 600; color: var(--text); min-width: 52px; text-align: center; }
+  .tempo .btn { width: 40px; padding: 0; height: 34px; flex: none; font-size: 18px; }
   .tracks .btn { margin-bottom: 6px; text-align: left; background: transparent; color: var(--text); border: 1px solid var(--line); }
   .tracks .btn.cur { border-color: var(--accent); }
   .square { display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(13, auto); gap: 3px; max-width: 420px; margin: 4px auto; }
@@ -119,14 +120,11 @@
       <span id="dur">0:00</span>
     </div>
     <div class="row2">🔈 <input type="range" id="vol" min="0" max="100" value="80"> 🔊</div>
-  </fieldset>
-
-  <fieldset>
-    <legend>Темп песни</legend>
     <div class="tempo">
+      <span class="lbl">Темп</span>
+      <button class="btn" id="slower" title="Медленнее">−</button>
       <span class="pct" id="pct">100%</span>
-      <button class="btn" id="slower">− Медленнее</button>
-      <button class="btn" id="faster">+ Быстрее</button>
+      <button class="btn" id="faster" title="Быстрее">+</button>
       <span id="bpm">130</span>
     </div>
   </fieldset>
