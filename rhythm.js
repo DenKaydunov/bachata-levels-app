@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
-const TRACK = Q.get("track") || "were_going_to_dance";
+const TRACK_PARAM = Q.get("track"); // без параметра песни выбираются случайно
 const SHIFT = parseInt(Q.get("shift") || "0", 10); // сдвиг «1» в битах, если догадка неверна
 const MAX_MISSES = 5;
 const MISS_PENALTY = 3;
@@ -208,8 +208,10 @@ async function start() {
   verdict("", "");
   LEVELS = buildLevels();
   // группы песен: первая — выбранная, остальные случайные из списка
-  const rest = allTracks.filter((t) => t !== TRACK).sort(() => Math.random() - 0.5);
-  trackIds = [TRACK, ...[0, 1, 2].map((i) => rest[i % Math.max(1, rest.length)] || TRACK)];
+  const shuffled = [...allTracks].sort(() => Math.random() - 0.5);
+  const first = TRACK_PARAM || shuffled[0];
+  const rest = shuffled.filter((t) => t !== first);
+  trackIds = [first, ...[0, 1, 2].map((i) => rest[i % Math.max(1, rest.length)] || first)];
   curTrack = null; rate = 1; audio.playbackRate = 1;
   playing = true;
   $("stop").style.display = "";
@@ -234,8 +236,8 @@ function gameOver(won, manual) {
   allTracks = await (await fetch("tracks.json", { cache: "no-cache" })).json();
   audio = new Audio();
   audio.loop = true;
-  await loadTrack(TRACK);
-  curTrack = TRACK;
+  const t0 = TRACK_PARAM || allTracks[Math.floor(Math.random() * allTracks.length)];
+  await loadTrack(t0);
   $("stop").onclick = () => playing && gameOver(false, true);
   $("calib").value = localStorage.getItem("rhythmCalib") || 0;
   const showCalib = () => ($("calibv").textContent = `${$("calib").value} мс`);
