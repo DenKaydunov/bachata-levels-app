@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Попади в ритм (PoC)</title>
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=21">
 <style>
   main { max-width: 520px; margin: 0 auto; padding: 16px 12px 40px; text-align: center; }
   h1 { font-size: 26px; margin: 8px 0 4px; }
@@ -45,11 +45,13 @@
     const top = (tg.safeAreaInset && tg.safeAreaInset.top) || 0;
     document.documentElement.style.setProperty("--tg-safe-top", top + "px");
   }
+  // из вкладки «Ритм» мини-аппа возвращаемся назад, иначе закрываем окно
+  const goBack = () => (new URLSearchParams(location.search).get("from") === "app" && history.length > 1 ? history.back() : tg.close());
   document.addEventListener("DOMContentLoaded", () => {
     const back = document.getElementById("back");
-    if (back) { back.hidden = false; back.onclick = () => tg.close(); }
+    if (back) { back.hidden = false; back.onclick = goBack; }
   });
-  if (tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(() => tg.close()); }
+  if (tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(goBack); }
   applyInset();
   tg.onEvent("safeAreaChanged", applyInset);
   tg.onEvent("fullscreenChanged", applyInset);

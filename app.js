@@ -60,9 +60,9 @@ function count(k) {
 
 function renderFilters() {
   const items = [["all", "Все"], ...Object.entries(levels)];
-  $("filters").innerHTML = `<select id="filter-sel">${items
-    .map(([k, t]) => `<option value="${esc(k)}" ${filter === k ? "selected" : ""}>${esc(t.replace(/\s*\([^)]*\)\s*$/, ""))} · ${count(k)}</option>`)
-    .join("")}</select>`;
+  $("filters").innerHTML = `<div class="chips scroll">${items
+    .map(([k, t]) => `<span class="chip ${filter === k ? "active" : ""}" data-k="${esc(k)}">${esc(t.replace(/\s*\([^)]*\)\s*$/, ""))}<b>${count(k)}</b></span>`)
+    .join("")}</div>`;
 }
 
 function render() {
@@ -120,8 +120,11 @@ $("list").addEventListener("click", (e) => {
   const el = e.target.closest("[data-d]");
   if (el && !el.disabled) setLevel(Number(el.dataset.u), Number(el.dataset.d)).catch(() => toast("Ошибка"));
 });
-$("filters").addEventListener("change", (e) => {
-  filter = e.target.value;
+$("filters").addEventListener("click", (e) => {
+  const el = e.target.closest(".chip");
+  if (!el) return;
+  filter = el.dataset.k;
+  renderFilters();
   render();
 });
 $("search").addEventListener("input", render);
@@ -129,7 +132,28 @@ $("chat").addEventListener("change", () => loadMembers().catch(() => toast("Ош
 
 const lvl = (k) => ((k && levels[k]) || levels.newcomer || "Дебютант").replace(/\s*\([^)]*\)\s*$/, "");
 
+let meData = null;
+
+function renderBeat() {
+  const b = meData && meData.beat;
+  $("beat").innerHTML = `
+    <a class="card beat-link" href="trainer.html?from=app">
+      <div class="beat-ico">🎼</div>
+      <div><b>Музыкальный тренажёр</b><br><small>Слушай песни со счётом, квадратом и структурой</small></div>
+    </a>
+    <a class="card beat-link" href="rhythm.html?from=app">
+      <div class="beat-ico">🎯</div>
+      <div><b>Тест на ритм</b><br><small>Попади в ритм и набери максимум очков</small></div>
+    </a>
+    <div class="card"><h3>Мои результаты</h3>${b && b.attempts ? `
+      <div class="row"><div>Рекорд</div><span class="badge">${esc(b.best)}%</span></div>
+      <div class="row"><div>Попыток</div><b>${esc(b.attempts)}</b></div>
+      <div class="row"><div>Последние</div><span class="muted">${b.recent.map((x) => esc(x) + "%").join(" · ")}</span></div>`
+      : `<div class="muted">Результатов пока нет. Пройдите тест на ритм, а затем запишите результат в боте: кнопка «🎵 Тренажер».</div>`}</div>`;
+}
+
 function renderProfile(me) {
+  meData = me;
   const u = me.user;
   const none = `<div class="muted">Пока ничего нет</div>`;
   $("profile").innerHTML = `
@@ -206,6 +230,8 @@ function showTab(name) {
   $("admin").hidden = !(name === "dancers" && isAdminUser);
   $("prep").hidden = name !== "prep";
   $("hw").hidden = name !== "hw";
+  $("beat").hidden = name !== "beat";
+  if (name === "beat") renderBeat();
   if (name === "hw") renderHw();
   $("dancers").hidden = !(name === "dancers" && !isAdminUser);
   if (name === "dancers" && !isAdminUser) renderDancers();
@@ -372,17 +398,23 @@ async function renderHw() {
           ${i.grade_text ? `<div class="note"><small>Оценка преподавателя</small><br>${esc(i.grade_text)}</div>` : i.grade_voice ? `<div class="note"><small>Преподаватель оценил голосовым — оно в чате с ботом</small></div>` : ""}
         </div>`).join("") || `<div class="card muted">Преподаватель пока не выдал заданий.</div>`}
       <div class="card"><h3>Лидеры по баллам</h3>${d.top.map((r, n) => `<div class="row"><div>${n + 1}. ${esc(r.name)}</div><b>${r.points}</b></div>`).join("") || `<div class="muted">Пока никого</div>`}</div>
-      <div class="card"><h3>Напоминание раз в неделю</h3>
-        <select id="hw-rem-day"><option value="">Не напоминать</option>${days.map((n, i) => `<option value="${i}" ${d.reminder?.weekday === i ? "selected" : ""}>${n}</option>`).join("")}</select>
+      <div class="card"><h3>Напоминания о домашке</h3>
+        <div class="chips cats" id="hw-rem-days">${days.map((n, i) => `<span class="chip ${(d.reminder?.weekdays || []).includes(i) ? "active" : ""}" data-d="${i}">${["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"][i]}</span>`).join("")}<span class="chip" id="hw-rem-all">Каждый день</span></div>
         <select id="hw-rem-hour">${[...Array(24).keys()].map((h) => `<option value="${h}" ${(d.reminder?.hour ?? 18) === h ? "selected" : ""}>${String(h).padStart(2, "0")}:00 (МСК)</option>`).join("")}</select>
         <button class="btn ghost" id="hw-rem-save">Сохранить</button></div>`;
     const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
     const cs = $("hw-chat");
     if (cs) cs.onchange = () => { hwChat = Number(cs.value); hwData = null; hwManage = null; renderHw(); };
     on("hw-manage", () => { hwView = "manage"; renderHw(); });
+    const remChips = [...document.querySelectorAll("#hw-rem-days .chip[data-d]")];
+    remChips.forEach((c) => (c.onclick = () => c.classList.toggle("active")));
+    on("hw-rem-all", () => {
+      const all = remChips.every((c) => c.classList.contains("active"));
+      remChips.forEach((c) => c.classList.toggle("active", !all));
+    });
     on("hw-rem-save", async () => {
-      const v = $("hw-rem-day").value;
-      await api("/api/hw/reminder", { method: "POST", body: JSON.stringify({ weekday: v === "" ? null : Number(v), hour: Number($("hw-rem-hour").value) }) });
+      const picked = [...document.querySelectorAll("#hw-rem-days .chip.active[data-d]")].map((c) => Number(c.dataset.d));
+      await api("/api/hw/reminder", { method: "POST", body: JSON.stringify({ weekdays: picked, hour: Number($("hw-rem-hour").value) }) });
       hwData = null;
       toast("Сохранено");
     });

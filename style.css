@@ -171,3 +171,10 @@ textarea { width: 100%; padding: 12px 14px; margin-bottom: 8px; font: inherit; f
 #toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
 .hero small { display: block; margin-top: 2px; }
 .hero-badge { margin-top: 8px; }
+#filters .chips.scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+#filters .chips.scroll::-webkit-scrollbar { display: none; }
+#filters .chip { white-space: nowrap; }
+.beat-link { display: flex; align-items: center; gap: 14px; color: inherit; text-decoration: none; }
+.beat-link small { color: var(--hint); }
+.beat-ico { font-size: 30px; flex: none; }
+#beat { padding: 12px; display: grid; gap: 10px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
