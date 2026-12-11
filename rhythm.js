@@ -1,9 +1,9 @@
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
-const TRACK_PARAM = Q.get("track"); // без параметра песни выбираются случайно
+let TRACK_PARAM = Q.get("track"); // без параметра песни выбираются случайно
 const SHIFT = parseInt(Q.get("shift") || "0", 10); // сдвиг «1» в битах, если догадка неверна
 // ?dev=1&track=<id>: режим разработчика — только эта песня, промахи не завершают игру, результат не пишется; &level=N — начать с уровня N
-const DEV = Q.get("dev") === "1" && !!TRACK_PARAM;
+const DEV = Q.get("dev") === "1";
 const MAX_MISSES = 5;
 const MISS_PENALTY = 3;
 const REWARD_MAX = 10;
@@ -315,11 +315,11 @@ async function devPicker() {
   buildCount();
   { const d = document.createElement("pre"); d.id = "dbg"; d.style.cssText = "font-size:11px;white-space:pre-wrap;color:#9fb;margin-top:10px"; $("history").after(d); }
   renderHistory();
-  if (DEV) $("sub").textContent = `🛠 Режим разработчика: ${TRACK_PARAM}, промахи не считаются, журнал нажатий внизу`;
+  if (DEV) $("sub").textContent = "🛠 Режим разработчика: промахи не считаются, журнал нажатий внизу";
   allTracks = await (await fetch("tracks.json", { cache: "no-cache" })).json();
   audio = new Audio();
   audio.loop = true;
-  if (DEV) await devPicker();
+  if (DEV) { TRACK_PARAM = TRACK_PARAM || allTracks[0]; await devPicker(); }
   const t0 = TRACK_PARAM || allTracks[Math.floor(Math.random() * allTracks.length)];
   await loadTrack(t0);
   $("stop").onclick = () => playing && gameOver(false, true);
