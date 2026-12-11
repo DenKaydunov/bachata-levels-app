@@ -175,6 +175,8 @@ function renderBeat() {
     </a>
     <div class="card"><h3>Мои результаты</h3>${b && b.attempts ? `
       <div class="row"><div>Рекорд</div><span class="badge">${esc(b.best)}</span></div>
+      <div class="row"><div>Место в лидерборде</div><b>${b.place ? "#" + esc(b.place) : "–"}</b></div>
+      <div class="row"><div>Всего очков</div><b>${esc(b.total)}</b></div>
       <div class="row"><div>Попыток</div><b>${esc(b.attempts)}</b></div>
       <div class="row"><div>Последние</div><span class="muted">${b.recent.map((x) => esc(x)).join(" · ")}</span></div>`
       : `<div class="muted">Результатов пока нет. Пройдите тест на ритм — очки попадут в лидерборд сами.</div>`}</div>
@@ -216,6 +218,8 @@ function renderProfile(me) {
       <div class="progress"><div style="width:${Math.round((h.done / h.total) * 100)}%"></div></div>`).join("")}</div>` : ""}
     <div class="card"><h3>Музыкальность</h3>${me.beat && me.beat.attempts ? `
       <div class="row"><div>Рекорд</div><span class="badge">${esc(me.beat.best)}</span></div>
+      <div class="row"><div>Место в лидерборде</div><b>${me.beat.place ? "#" + esc(me.beat.place) : "–"}</b></div>
+      <div class="row"><div>Всего очков</div><b>${esc(me.beat.total)}</b></div>
       <div class="row"><div>Попыток</div><b>${esc(me.beat.attempts)}</b></div>
       <div class="row"><div>Последние</div><span class="muted">${me.beat.recent.map((x) => esc(x)).join(" · ")}</span></div>`
       : `<div class="muted">Результатов пока нет. Пройдите тест в боте: кнопка «🎵 Тренажер».</div>`}</div>
