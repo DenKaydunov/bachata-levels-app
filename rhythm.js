@@ -12,7 +12,8 @@ const DECAY_PER_SEC = 0.5; // чем дольше думаем, тем мень�
 const SPEED_UP = 1.15;
 // как в Agua: одиночные счета → быстрее → новая песня → наборы счетов; batch = 7 случайных счетов подряд
 const PLAN = [
-  { k: 1, perm: 8, group: 0, label: "Поймай ритм и начнём!" },
+  { batch: 4, group: 0, speed: 0.85, label: "Разминка: темп помедленнее" },
+  { k: 1, perm: 8, speed: 1, label: "Поймай ритм и начнём!" },
   { batch: 8 },
   { k: 1, group: 1, speed: 1, label: "Пора сменить пластинку!" },
   { batch: 7 },
@@ -47,7 +48,7 @@ function buildLevels() {
       const pool = ALL.filter((c) => c !== prev);
       for (let i = 0; i < l.batch; i++) {
         const c = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
-        out.push({ need: [c] });
+        out.push(i === 0 ? { ...l, batch: 0, need: [c] } : { need: [c] });
         if (!pool.length) pool.push(...ALL.filter((x) => x !== c));
         prev = c;
       }
@@ -110,7 +111,7 @@ const need = () => LEVELS[lvl].need;
 
 // окно попадания сужается с уровнем; первые уровни показывают счёт
 const windowFor = () => 0.2; // окно попадания ±200 мс на всех уровнях
-const countVisible = () => lvl < 3;
+const countVisible = () => lvl < 7; // кружочки: 4 медленных уровня и 3 первых обычных
 const rewardNow = () => {
   const max = LEVELS[lvl].pts || REWARD_MAX;
   const base = Math.max(REWARD_MIN, max - Math.max(0, performance.now() - levelStart) / 1000 * DECAY_PER_SEC);
