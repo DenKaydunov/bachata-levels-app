@@ -241,7 +241,7 @@ function frame() {
   const t = songTime();
   const b = beats[nearest(t)];
   document.querySelectorAll("#count span").forEach((s) => {
-    const on = countVisible() && Number(s.dataset.n) === b.c && Math.abs(t - b.t) < 0.09 * rate;
+    const on = countVisible() && Number(s.dataset.n) === b.c && t - b.t > -0.01 && t - b.t < 0.18 * rate;
     s.classList.toggle("on", on);
     s.style.visibility = countVisible() ? "visible" : "hidden";
   });
