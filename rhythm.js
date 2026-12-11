@@ -9,7 +9,7 @@ const MISS_PENALTY = 3;
 const REWARD_MAX = 10;
 const REWARD_MIN = 1;
 const DECAY_PER_SEC = 0.5; // чем дольше думаем, тем меньше награда
-const SPEED_UP = 1.2;
+const SPEED_UP = 1.15;
 // как в Agua: одиночные счета → быстрее → новая песня → наборы счетов; batch = 7 случайных счетов подряд
 const PLAN = [
   { k: 1, perm: 8, group: 0, label: "Поймай ритм и начнём!" },
