@@ -327,9 +327,9 @@ async function renderPrep() {
     if (!prepData) { try { prepData = await api("/api/prep"); } catch (e) {} }
     const total = prepData ? prepData.elements.length : 0;
     const learned = prepData ? new Set(prepData.done).size : 0;
-    const progress = total ? `<div class="card" id="prep-progress" style="cursor:pointer"><h3>Прогресс группы</h3>
+    const progress = total ? `<div class="card" id="prep-progress" style="cursor:pointer"><h3>Готовность группы к экзамену</h3>
       <div class="progress"><div style="width:${Math.round((learned / total) * 100)}%"></div></div>
-      <div class="muted">Изучено ${learned} из ${total}</div></div>` : "";
+      <div class="muted">${learned >= total ? "Все элементы изучены, группа готова к экзамену 🎉" : `Готово ${Math.round((learned / total) * 100)}% · до экзамена осталось изучить ${total - learned} из ${total}`}</div></div>` : "";
     box.innerHTML = `${progress}${isAdminUser ? `<div id="exam"></div>` : ""}<div class="card"><h3>Подготовка к экзамену</h3>
       <ol class="muted steps-list">
         <li>Вытяните случайный билет: пять элементов образуют связку.</li>
