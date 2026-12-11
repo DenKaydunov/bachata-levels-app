@@ -163,7 +163,6 @@ async function loadBeatTop() {
 }
 
 function renderBeat() {
-  const b = meData && meData.beat;
   $("beat").innerHTML = `
     <a class="card beat-link" href="trainer.html?from=app">
       <div class="beat-ico">🎼</div>
@@ -173,13 +172,6 @@ function renderBeat() {
       <div class="beat-ico">🎯</div>
       <div><b>Тест на ритм</b><br><small>Попади в ритм и набери максимум очков</small></div>
     </a>
-    <div class="card"><h3>Мои результаты</h3>${b && b.attempts ? `
-      <div class="row"><div>Рекорд</div><span class="badge">${esc(b.best)}</span></div>
-      <div class="row"><div>Место в лидерборде</div><b>${b.place ? "#" + esc(b.place) : "–"}</b></div>
-      <div class="row"><div>Всего очков</div><b>${esc(b.total)}</b></div>
-      <div class="row"><div>Попыток</div><b>${esc(b.attempts)}</b></div>
-      <div class="row"><div>Последние</div><span class="muted">${b.recent.map((x) => esc(x)).join(" · ")}</span></div>`
-      : `<div class="muted">Результатов пока нет. Пройдите тест на ритм — очки попадут в лидерборд сами.</div>`}</div>
     <div class="card"><h3>🏆 Лидерборд</h3><div id="beat-top"><div class="muted">Загрузка…</div></div></div>
     <div class="card"><h3>🎶 Заказать песню</h3>
       <div class="muted" style="margin-bottom:8px">Напишите исполнителя и название — мы разберём её и добавим в тренажёр.</div>
