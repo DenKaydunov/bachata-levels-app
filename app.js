@@ -328,7 +328,13 @@ async function renderPrep() {
       <p class="muted">Подготовьте из них связку в паре, в том же порядке, как в билете, и, когда будете готовы, сообщите преподавателю. Он проверит: одобрит или отправит на пересдачу.</p></div>
       <button class="btn ghost" id="prep-back">◀️ Назад</button>`;
   } else {
-    box.innerHTML = `${isAdminUser ? `<div id="exam"></div>` : ""}<div class="card"><h3>Подготовка к экзамену</h3>
+    if (!prepData) { try { prepData = await api("/api/prep"); } catch (e) {} }
+    const total = prepData ? prepData.elements.length : 0;
+    const learned = prepData ? new Set(prepData.done).size : 0;
+    const progress = total ? `<div class="card" id="prep-progress" style="cursor:pointer"><h3>Прогресс группы</h3>
+      <div class="progress"><div style="width:${Math.round((learned / total) * 100)}%"></div></div>
+      <div class="muted">Изучено ${learned} из ${total}</div></div>` : "";
+    box.innerHTML = `${progress}${isAdminUser ? `<div id="exam"></div>` : ""}<div class="card"><h3>Подготовка к экзамену</h3>
       <ol class="muted steps-list">
         <li>Вытяните случайный билет: пять элементов образуют связку.</li>
         <li>Подготовьте связку из этих элементов в паре, строго в том же порядке, как они указаны в билете.</li>
@@ -340,6 +346,7 @@ async function renderPrep() {
   }
   if (prepView === "menu" && isAdminUser) loadExam(examDay);
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  on("prep-progress", () => { prepView = "list"; renderPrep().catch(() => toast("Ошибка")); });
   on("prep-back", () => { prepView = "menu"; renderPrep(); });
   on("prep-list", () => { prepData = null; prepView = "list"; renderPrep().catch(() => toast("Ошибка")); });
   on("prep-draw", async () => {
