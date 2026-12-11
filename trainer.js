@@ -239,9 +239,32 @@ function frame() {
 
 let seeking = false;
 
+// какие блоки показывать: ученику на старте хватает счёта, продвинутым — квадрат и структура
+const VIEW_PRESETS = { count: { count: true, square: false, struct: false }, square: { count: true, square: true, struct: false }, all: { count: true, square: true, struct: true } };
+let view = (() => { try { return { ...VIEW_PRESETS.all, ...JSON.parse(localStorage.getItem("trainerView") || "{}") }; } catch (e) { return { ...VIEW_PRESETS.all }; } })();
+
+function applyView() {
+  localStorage.setItem("trainerView", JSON.stringify(view));
+  $("v-count").checked = view.count;
+  $("v-square").checked = view.square;
+  $("v-struct").checked = view.struct;
+  $("sqbox").hidden = !view.count && !view.square;
+  $("sqbox").querySelector("legend").textContent = view.square ? "Музыкальный квадрат" : "Счёт";
+  $("square").classList.toggle("only-count", !view.square);
+  $("square").classList.toggle("no-count", !view.count);
+  $("structbox").hidden = !view.struct;
+  document.querySelectorAll("[data-preset]").forEach((b) => {
+    const p = VIEW_PRESETS[b.dataset.preset];
+    b.classList.toggle("on", Object.keys(p).every((k) => p[k] === view[k]));
+  });
+}
+
 (async () => {
   buildCount();
   buildSquare();
+  [["v-count", "count"], ["v-square", "square"], ["v-struct", "struct"]].forEach(([id, k]) => ($(id).onchange = () => { view[k] = $(id).checked; applyView(); }));
+  document.querySelectorAll("[data-preset]").forEach((b) => (b.onclick = () => { view = { ...VIEW_PRESETS[b.dataset.preset] }; applyView(); }));
+  applyView();
   const ids = await (await fetch("tracks.json", { cache: "no-cache" })).json();
   // трек из списка без json (ещё не добавлен) не должен ломать весь тренажёр
   tracks = (await Promise.all(ids.map(async (id) => {
