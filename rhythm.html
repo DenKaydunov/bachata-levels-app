@@ -8,7 +8,7 @@
 <style>
   main { max-width: 520px; margin: 0 auto; padding: 16px 12px 40px; text-align: center; }
   h1 { font-size: 26px; margin: 8px 0 4px; }
-  .target { font-size: 96px; font-weight: 800; line-height: 1; margin: 6px 0; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .target { font-size: 96px; font-weight: 800; line-height: 1; height: 100px; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; margin: 6px 0; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .count { display: flex; justify-content: center; gap: 6px; margin: 14px 0; }
   .count span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700;
     background: var(--card); border: 1px solid var(--line); color: var(--hint); transition: background .06s, color .06s, transform .06s; }
@@ -18,7 +18,7 @@
   .stats { display: flex; gap: 8px; margin: 14px 0; }
   .stats div { flex: 1; padding: 8px 4px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); font-size: 12px; color: var(--hint); }
   .stats b { display: block; font-size: 20px; color: var(--text); }
-  #verdict { min-height: 30px; font-size: 20px; font-weight: 700; }
+  #verdict { height: 30px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 20px; font-weight: 700; }
   .perfect { color: #34d399; } .good { color: #38bdf8; } .ok { color: #ffb020; } .miss { color: #ff5c5c; }
   .row2 { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; color: var(--hint); }
   .row2 input[type=range] { margin: 0; padding: 0; flex: 1; }
@@ -64,7 +64,7 @@
   <h1>Попади в ритм!</h1>
   <div class="muted" id="sub">Бачата</div>
   <div class="card">
-    <div class="muted" id="task">Попади в указанный счёт</div>
+    <div class="muted" id="task" style="min-height:2.6em">Попади в указанный счёт</div>
     <div class="target" id="target">–</div>
     <div class="count" id="count"></div>
     <div id="verdict"></div>
@@ -92,6 +92,6 @@
     </ul>
   </div>
 </main>
-<script src="rhythm.js?v=36"></script>
+<script src="rhythm.js?v=37"></script>
 </body>
 </html>

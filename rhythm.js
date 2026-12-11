@@ -127,7 +127,12 @@ function buildCount() {
 function renderTarget() {
   const n = need();
   $("task").textContent = n.length > 1 ? "Попади в указанные счета за одну восьмёрку" : "Попади в указанный счёт";
-  $("target").innerHTML = n.map((c) => (got.has(c) ? `<span style="opacity:.35">${c}</span>` : c)).join(" · ");
+  const t = $("target");
+  t.innerHTML = n.map((c) => (got.has(c) ? `<span style="opacity:.35">${c}</span>` : c)).join(" · ");
+  // высота блока фиксирована: длинные наборы уменьшают шрифт, а не переносятся
+  let fs = 96;
+  t.style.fontSize = fs + "px";
+  while (t.scrollWidth > t.clientWidth && fs > 20) { fs -= 4; t.style.fontSize = fs + "px"; }
 }
 
 async function loadTrack(id) {
