@@ -96,9 +96,9 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px r
 .note:first-of-type { border-top: 0; }
 
 /* Экзамен */
-#exam { padding: 12px; display: grid; gap: 10px; }
-#exam input[type=date] { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: var(--text); font-size: 15px; color-scheme: dark; }
-#exam .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+#exam { display: grid; gap: 10px; }
+#exam input[type=date] { width: auto; flex: none; margin: 0; box-sizing: border-box; padding: 6px 10px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: var(--text); font-size: 15px; color-scheme: dark; }
+#exam .chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 #exam .chip { padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--hint); font-size: 13px; cursor: pointer; }
 #exam .chip.active { background: var(--grad); color: #fff; }
 #exam .ticket { cursor: pointer; padding: 12px 16px; }

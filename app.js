@@ -363,9 +363,8 @@ async function loadExam(day) {
     const days = [...new Set([data.day, ...data.days])].sort().reverse();
     box.innerHTML = `
       <div class="card">
-        <h3>Экзамен · ${esc(fmtDay(data.day))}</h3>
-        <input type="date" id="exam-date" value="${esc(data.day)}">
-        <div class="chips">${days.map((d) => `<span class="chip ${d === data.day ? "active" : ""}" data-day="${esc(d)}">${esc(fmtDay(d).slice(0, 5))}</span>`).join("")}</div>
+        <h3>Экзамен</h3>
+        <div class="chips"><input type="date" id="exam-date" value="${esc(data.day)}">${days.filter((d) => d !== data.day).slice(0, 6).map((d) => `<span class="chip" data-day="${esc(d)}">${esc(fmtDay(d).slice(0, 5))}</span>`).join("")}</div>
       </div>
       ${data.draws.map((d) => `
         <div class="card ticket" data-id="${esc(d.id)}">
