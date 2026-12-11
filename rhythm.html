@@ -6,19 +6,19 @@
 <title>Попади в ритм (PoC)</title>
 <link rel="stylesheet" href="style.css?v=21">
 <style>
-  main { max-width: 520px; margin: 0 auto; padding: 16px 12px 40px; text-align: center; }
-  h1 { font-size: 26px; margin: 8px 0 4px; }
-  .target { font-size: 96px; font-weight: 800; line-height: 1; height: 100px; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; margin: 6px 0; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .count { display: flex; justify-content: center; gap: 6px; margin: 14px 0; }
-  .count span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700;
+  main { max-width: 520px; margin: 0 auto; padding: 8px 12px 24px; text-align: center; }
+  h1 { font-size: 22px; margin: 4px 0 2px; }
+  .target { font-size: 72px; font-weight: 800; line-height: 1; height: 76px; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; margin: 2px 0; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .count { display: flex; justify-content: center; gap: 6px; margin: 6px 0; }
+  .count span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700;
     background: var(--card); border: 1px solid var(--line); color: var(--hint); transition: background .06s, color .06s, transform .06s; }
   .count span.on { background: var(--accent); color: #fff; transform: scale(1.25); }
   .count span.pt { border-style: dashed; }
-  #tap { height: 120px; font-size: 22px; touch-action: manipulation; user-select: none; }
-  .stats { display: flex; gap: 8px; margin: 14px 0; }
-  .stats div { flex: 1; padding: 8px 4px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); font-size: 12px; color: var(--hint); }
-  .stats b { display: block; font-size: 20px; color: var(--text); }
-  #verdict { height: 30px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 20px; font-weight: 700; }
+  #tap { height: 84px; font-size: 22px; touch-action: manipulation; user-select: none; }
+  .stats { display: flex; gap: 6px; margin: 8px 0; }
+  .stats div { flex: 1; padding: 4px 2px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); font-size: 12px; color: var(--hint); }
+  .stats b { display: block; font-size: 17px; color: var(--text); }
+  #verdict { height: 24px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 17px; font-weight: 700; }
   .perfect { color: #34d399; } .good { color: #38bdf8; } .ok { color: #ffb020; } .miss { color: #ff5c5c; }
   .row2 { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; color: var(--hint); }
   .row2 input[type=range] { margin: 0; padding: 0; flex: 1; }
@@ -26,7 +26,7 @@
   .note, .note ul { text-align: left; }
   .note ul { margin: 6px 0 0; padding-left: 20px; }
   .note li { margin-bottom: 4px; }
-  .note { font-size: 13px; color: var(--hint); margin-top: 18px; line-height: 1.4; }
+  .note { font-size: 13px; color: var(--hint); margin-top: 10px; line-height: 1.4; }
   body { padding-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-top, 0px)); }
   .hrow { display: flex; justify-content: space-between; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 4px; font-size: 14px; }
   .backbtn { background: transparent; color: var(--hint); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; font-size: 14px; cursor: pointer; }
@@ -65,13 +65,13 @@
   <h1>Попади в ритм!</h1>
   <div class="muted" id="sub">Бачата</div>
   <div class="card">
-    <div class="muted" id="task" style="min-height:2.6em">Попади в указанный счёт</div>
+    <div class="muted" id="task" style="min-height:2.2em;font-size:13px">Попади в указанный счёт</div>
     <div class="target" id="target">–</div>
     <div class="count" id="count"></div>
     <div id="verdict"></div>
   </div>
   <button class="btn" id="tap">▶️ Старт</button>
-  <div class="muted" id="song" style="margin-top:10px">🎵 –</div>
+  <div class="muted" id="song" style="margin-top:6px">🎵 –</div>
   <div class="stats">
     <div>уровень<b id="lvl">1 / 1</b></div>
     <div>награда за уровень<b id="reward">10</b></div>
@@ -79,7 +79,7 @@
     <div>очков<b id="score">0</b></div>
   </div>
   <button class="btn" id="stop" style="display:none;background:transparent;color:var(--hint);border:1px solid var(--hint);margin-top:12px">Закончить игру</button>
-  <h3 style="margin:18px 0 6px;font-size:15px">История попыток</h3>
+  <h3 style="margin:10px 0 4px;font-size:14px">История попыток</h3>
   <div id="history"></div>
   <div class="note">
     <b>Правила</b>
