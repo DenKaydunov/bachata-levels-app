@@ -69,9 +69,7 @@ let curTrack = null;
 let lvl, misses, score, win, levelStart, levelMisses, got, cycle;
 
 let rate = 1;
-// подстройка тайминга под задержку устройства, мс (сохраняется в браузере)
-let calibMs = parseInt(localStorage.getItem("rhythmCalib") || "0", 10) || 0;
-const calib = () => calibMs / 1000;
+const calib = () => 0;
 // audio.currentTime обновляется рывками (десятки мс), поэтому между обновлениями досчитываем время сами
 let lastCT = -1, lastPerf = 0;
 const songTime = () => {
@@ -309,16 +307,3 @@ function renderHistory() {
     if (e.code === "Space" && !e.repeat) { e.preventDefault(); tap(); }
   });
 })();
-
-{
-  const inp = document.getElementById("calib"), val = document.getElementById("calibval");
-  if (inp) {
-    inp.value = calibMs;
-    val.textContent = calibMs;
-    inp.oninput = () => {
-      calibMs = parseInt(inp.value, 10) || 0;
-      val.textContent = calibMs;
-      localStorage.setItem("rhythmCalib", String(calibMs));
-    };
-  }
-}
