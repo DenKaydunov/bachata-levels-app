@@ -134,6 +134,18 @@ const lvl = (k) => ((k && levels[k]) || levels.newcomer || "Дебютант").r
 
 let meData = null;
 
+async function loadBeatTop() {
+  const box = $("beat-top");
+  try {
+    const d = await api("/api/rhythm/top");
+    box.innerHTML = d.top.length ? d.top.map((r, i) => `
+      <div class="row"><div class="who"><span style="width:26px;display:inline-block;text-align:center">${["🥇", "🥈", "🥉"][i] || i + 1}</span>
+        <div class="avatar sm" style="background:hsl(${hue(r.id)},45%,45%)">${esc(initial(r.name))}</div>
+        <span class="nm" ${r.id === d.me ? 'style="color:var(--accent)"' : ""}>${esc(r.name)}</span></div>
+        <b>${esc(r.score)}</b></div>`).join("") : `<div class="muted">Пока никто не прошёл тест. Будьте первым!</div>`;
+  } catch (e) { box.innerHTML = `<div class="muted">Не удалось загрузить</div>`; }
+}
+
 function renderBeat() {
   const b = meData && meData.beat;
   $("beat").innerHTML = `
@@ -146,14 +158,16 @@ function renderBeat() {
       <div><b>Тест на ритм</b><br><small>Попади в ритм и набери максимум очков</small></div>
     </a>
     <div class="card"><h3>Мои результаты</h3>${b && b.attempts ? `
-      <div class="row"><div>Рекорд</div><span class="badge">${esc(b.best)}%</span></div>
+      <div class="row"><div>Рекорд</div><span class="badge">${esc(b.best)}</span></div>
       <div class="row"><div>Попыток</div><b>${esc(b.attempts)}</b></div>
-      <div class="row"><div>Последние</div><span class="muted">${b.recent.map((x) => esc(x) + "%").join(" · ")}</span></div>`
-      : `<div class="muted">Результатов пока нет. Пройдите тест на ритм, а затем запишите результат в боте: кнопка «🎵 Тренажер».</div>`}</div>
+      <div class="row"><div>Последние</div><span class="muted">${b.recent.map((x) => esc(x)).join(" · ")}</span></div>`
+      : `<div class="muted">Результатов пока нет. Пройдите тест на ритм — очки попадут в лидерборд сами.</div>`}</div>
+    <div class="card"><h3>🏆 Лидерборд</h3><div id="beat-top"><div class="muted">Загрузка…</div></div></div>
     <div class="card"><h3>🎶 Заказать песню</h3>
       <div class="muted" style="margin-bottom:8px">Напишите исполнителя и название — мы разберём её и добавим в тренажёр.</div>
       <input id="songreq" maxlength="300" placeholder="Например: Romeo Santos — Propuesta Indecente" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);margin-bottom:8px">
       <button class="btn" id="songsend">Отправить заявку</button></div>`;
+  loadBeatTop();
   $("songsend").onclick = async () => {
     const text = $("songreq").value.trim();
     if (text.length < 2) return toast("Введите название песни");
@@ -185,9 +199,9 @@ function renderProfile(me) {
       <span class="badge ${h.done === h.total ? "" : "none"}">${Math.round((h.done / h.total) * 100)}%</span></div>
       <div class="progress"><div style="width:${Math.round((h.done / h.total) * 100)}%"></div></div>`).join("")}</div>` : ""}
     <div class="card"><h3>Музыкальность</h3>${me.beat && me.beat.attempts ? `
-      <div class="row"><div>Рекорд</div><span class="badge">${esc(me.beat.best)}%</span></div>
+      <div class="row"><div>Рекорд</div><span class="badge">${esc(me.beat.best)}</span></div>
       <div class="row"><div>Попыток</div><b>${esc(me.beat.attempts)}</b></div>
-      <div class="row"><div>Последние</div><span class="muted">${me.beat.recent.map((x) => esc(x) + "%").join(" · ")}</span></div>`
+      <div class="row"><div>Последние</div><span class="muted">${me.beat.recent.map((x) => esc(x)).join(" · ")}</span></div>`
       : `<div class="muted">Результатов пока нет. Пройдите тест в боте: кнопка «🎵 Тренажер».</div>`}</div>
     ${me.exams && me.exams.length ? `<div class="card"><h3>Экзамен</h3>${me.exams.map((e) => `
       <div class="row"><div>${esc(e.date.split("-").reverse().join("."))} · билет №${esc(e.ticket)}</div>

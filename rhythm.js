@@ -276,6 +276,18 @@ async function start() {
   requestAnimationFrame(frame);
 }
 
+// результат уходит в лидерборд бота (нужен запуск из Telegram: есть initData)
+function submitScore(points) {
+  const initData = window.Telegram?.WebApp?.initData;
+  if (!initData) return;
+  const base = location.hostname.endsWith("github.io") ? "https://uncoiled-coherence-florist.ngrok-free.dev" : "";
+  fetch(base + "/api/rhythm/score", {
+    method: "POST",
+    headers: { "Authorization": "tma " + initData, "Content-Type": "application/json", "ngrok-skip-browser-warning": "1" },
+    body: JSON.stringify({ score: points }),
+  }).then((r) => r.ok && verdict("good", "Результат сохранён в лидерборде 🏆")).catch(() => {});
+}
+
 function gameOver(won, manual) {
   playing = false;
   audio.pause();
@@ -285,6 +297,7 @@ function gameOver(won, manual) {
   const h = JSON.parse(localStorage.getItem("rhythmHistory") || "[]");
   if (!DEV) h.unshift({ d: Date.now(), lvl: lvl + 1, of: LEVELS.length, score, won, song: $("song").textContent.replace(/^🎵\s*/, "") });
   if (!DEV) localStorage.setItem("rhythmHistory", JSON.stringify(h.slice(0, 30)));
+  if (!DEV && score > 0) submitScore(score);
   renderHistory();
   render();
 }
