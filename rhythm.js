@@ -175,7 +175,7 @@ async function startLevel() {
 }
 
 function render() {
-  $("lvl").textContent = `${lvl + 1} / ${LEVELS.length}`;
+  $("lvl").textContent = `${Math.min(lvl + 1, LEVELS.length)} / ${LEVELS.length}`;
   $("reward").textContent = playing ? rewardNow() : REWARD_MAX;
   $("miss").textContent = `${misses} / ${MAX_MISSES}`;
   $("score").textContent = score;
@@ -300,7 +300,7 @@ function gameOver(won, manual) {
   $("tap").textContent = `${won ? "🏆 Победа! Все уровни пройдены" : manual ? "Игра завершена" : "Игра окончена"}: ${score} очков. Ещё раз?`;
   document.querySelectorAll("#count span").forEach((s) => s.classList.remove("on"));
   const h = JSON.parse(localStorage.getItem("rhythmHistory") || "[]");
-  if (!DEV) h.unshift({ d: Date.now(), lvl: lvl + 1, of: LEVELS.length, score, won, song: $("song").textContent.replace(/^🎵\s*/, "") });
+  if (!DEV) h.unshift({ d: Date.now(), lvl: Math.min(lvl + 1, LEVELS.length), of: LEVELS.length, score, won, song: $("song").textContent.replace(/^🎵\s*/, "") });
   if (!DEV) localStorage.setItem("rhythmHistory", JSON.stringify(h.slice(0, 30)));
   if (!DEV && score > 0) submitScore(score);
   renderHistory();
