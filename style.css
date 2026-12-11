@@ -19,7 +19,7 @@ body {
     radial-gradient(55% 40% at -10% 25%, rgba(124,77,255,.30), transparent 70%),
     radial-gradient(60% 40% at 100% 95%, rgba(255,138,61,.20), transparent 70%);
   background-attachment: fixed;
-  padding-top: var(--tg-safe-top, 0px);
+  padding-top: calc(var(--tg-safe-top, 0px) + 8px);
 }
 header {
   position: sticky; top: 0; z-index: 2; padding: 12px 12px 8px;
