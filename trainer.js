@@ -181,7 +181,7 @@ function buildStructure(tr) {
     const d = document.createElement("div");
     d.className = `blk k-${b.kind}`;
     const name = b.kind === "intro" ? (introOf(tr) > 4 ? `Вступление ${b.num}` : "Вступление") : b.kind === "break" ? "Проигрыш" : b.kind === "bridge" ? "Мост" : `Квадрат ${b.num}${b.n < 4 ? ` · ${b.n} ${b.n === 1 ? "восьмёрка" : "восьмёрки"}` : ""}`;
-    const dots = b.kind === "square" || b.kind === "intro" ? Array.from({ length: b.n }, () => "<i></i>").join("") : "";
+    const dots = b.kind === "square" || b.kind === "intro" || b.kind === "break" ? Array.from({ length: b.n }, () => "<i></i>").join("") : "";
     d.innerHTML = `<span class="tm">${fmt(b.start)}</span><b>${name}</b><span class="dots">${dots}</span>`;
     d.onclick = () => { audio.currentTime = b.start; };
     box.appendChild(d);
