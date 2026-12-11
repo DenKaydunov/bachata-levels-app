@@ -149,7 +149,20 @@ function renderBeat() {
       <div class="row"><div>Рекорд</div><span class="badge">${esc(b.best)}%</span></div>
       <div class="row"><div>Попыток</div><b>${esc(b.attempts)}</b></div>
       <div class="row"><div>Последние</div><span class="muted">${b.recent.map((x) => esc(x) + "%").join(" · ")}</span></div>`
-      : `<div class="muted">Результатов пока нет. Пройдите тест на ритм, а затем запишите результат в боте: кнопка «🎵 Тренажер».</div>`}</div>`;
+      : `<div class="muted">Результатов пока нет. Пройдите тест на ритм, а затем запишите результат в боте: кнопка «🎵 Тренажер».</div>`}</div>
+    <div class="card"><h3>🎶 Заказать песню</h3>
+      <div class="muted" style="margin-bottom:8px">Напишите исполнителя и название — мы разберём её и добавим в тренажёр.</div>
+      <input id="songreq" maxlength="300" placeholder="Например: Romeo Santos — Propuesta Indecente" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);margin-bottom:8px">
+      <button class="btn" id="songsend">Отправить заявку</button></div>`;
+  $("songsend").onclick = async () => {
+    const text = $("songreq").value.trim();
+    if (text.length < 2) return toast("Введите название песни");
+    try {
+      await api("/api/song_request", { method: "POST", body: JSON.stringify({ text }) });
+      $("songreq").value = "";
+      toast("Заявка отправлена 🎶");
+    } catch (e) { toast("Не удалось отправить, попробуйте позже"); }
+  };
 }
 
 function renderProfile(me) {
