@@ -243,10 +243,12 @@ let seeking = false;
   buildCount();
   buildSquare();
   const ids = await (await fetch("tracks.json", { cache: "no-cache" })).json();
-  tracks = await Promise.all(ids.map(async (id) => {
-    const info = await (await fetch(`${id}.json`, { cache: "no-cache" })).json();
+  // трек из списка без json (ещё не добавлен) не должен ломать весь тренажёр
+  tracks = (await Promise.all(ids.map(async (id) => {
+    const info = await fetch(`${id}.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!info) return null;
     return { id, title: info.title || id, artist: info.artist || "", audio: info.audio, bpm: info.bpm || null, ones: info.ones || [], intro: info.intro || 0, breaks: info.breaks || [], bpm2: info.bpm2 || null };
-  }));
+  }))).filter(Boolean);
   const wanted = tracks.findIndex((t) => t.id === new URLSearchParams(location.search).get("track"));
   select(wanted >= 0 ? wanted : 0, false);
 
