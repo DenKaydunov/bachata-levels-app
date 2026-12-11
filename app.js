@@ -5,6 +5,13 @@ tg.disableVerticalSwipes?.();
 // на некоторых клиентах первый expand() теряется — повторяем, пока окно не раскрыто
 [100, 400, 1000].forEach((ms) => setTimeout(() => !tg.isExpanded && tg.expand(), ms));
 tg.onEvent("viewportChanged", () => !tg.isExpanded && tg.expand());
+// отступ сверху под системную шапку Telegram
+const applyInset = () => {
+  const top = ((tg.safeAreaInset && tg.safeAreaInset.top) || 0) + ((tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) || 0);
+  document.documentElement.style.setProperty("--tg-safe-top", top + "px");
+};
+applyInset();
+["safeAreaChanged", "contentSafeAreaChanged", "fullscreenChanged"].forEach((e) => tg.onEvent(e, applyInset));
 
 const $ = (id) => document.getElementById(id);
 let levels = {};

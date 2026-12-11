@@ -19,6 +19,7 @@ body {
     radial-gradient(55% 40% at -10% 25%, rgba(124,77,255,.30), transparent 70%),
     radial-gradient(60% 40% at 100% 95%, rgba(255,138,61,.20), transparent 70%);
   background-attachment: fixed;
+  padding-top: var(--tg-safe-top, 0px);
 }
 header {
   position: sticky; top: 0; z-index: 2; padding: 12px 12px 8px;
@@ -149,7 +150,7 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px r
 .verdict[hidden] { display: none; }
 .verdict .btn { margin: 0; flex: 1; }
 
-#hw { padding: 8px 12px 80px; display: flex; flex-direction: column; gap: 10px; }
+#hw { padding: 12px 12px 80px; display: flex; flex-direction: column; gap: 10px; }
 textarea { width: 100%; padding: 12px 14px; margin-bottom: 8px; font: inherit; font-size: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: inherit; }
 .opt { display: flex; align-items: center; gap: 8px; padding: 8px 0; }
 .opt input { width: auto; margin: 0; }
