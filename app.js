@@ -146,7 +146,7 @@ async function loadBeatTop() {
       <div class="row"><div class="who"><span style="width:26px;flex:none;text-align:center">${["🥇", "🥈", "🥉"][i] || i + 1}</span>
         <div class="avatar sm" style="background:hsl(${hue(r.id)},45%,45%)">${esc(initial(r.name))}</div>
         <span class="nm" ${r.id === d.me ? 'style="color:var(--accent)"' : ""}>${esc(r.name)}</span></div>
-        <b>${esc(r.score)}</b></div>`).join("") : `<div class="muted">Пока никто не прошёл тест. Будьте первым!</div>`) + `</div>`;
+        <span style="text-align:right;flex:none">${mode === "total" ? `<small class="muted">попыток ${esc(r.games)}</small> · ` : ""}<b>${esc(r.score)}</b></span></div>`).join("") : `<div class="muted">Пока никто не прошёл тест. Будьте первым!</div>`) + `</div>`;
     box.querySelectorAll(".chip").forEach((c) => (c.onclick = () => { mode = c.dataset.m; draw(); }));
     };
     draw();
