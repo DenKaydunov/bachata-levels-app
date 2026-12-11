@@ -11,6 +11,7 @@
     main { max-width: 1020px; display: grid; grid-template-columns: 560px 1fr; column-gap: 20px; align-items: start; }
     main > * { grid-column: 1 / 3; }
     main > h1, main > h1 + fieldset { grid-column: 1; }
+    #viewbox { grid-column: 2; grid-row: 3; }
     #sqbox { grid-column: 1; grid-row: 4; }
     #structbox { display: block; grid-column: 2; grid-row: 4; position: sticky; top: 12px; }
   }
@@ -140,6 +141,18 @@
     <div class="row2"><input type="checkbox" id="auto" checked><label for="auto">переходить к следующей песне</label></div>
   </fieldset>
 
+  <fieldset id="viewbox">
+    <legend>Что показывать</legend>
+    <div class="presets">
+      <button class="btn ghost" data-preset="count">Новичок · счёт</button>
+      <button class="btn ghost" data-preset="square">Счёт + квадрат</button>
+      <button class="btn ghost" data-preset="all">Всё</button>
+    </div>
+    <div class="row2"><input type="checkbox" id="v-count"><label for="v-count">счёт 1–8</label></div>
+    <div class="row2"><input type="checkbox" id="v-square"><label for="v-square">музыкальный квадрат</label></div>
+    <div class="row2"><input type="checkbox" id="v-struct"><label for="v-struct">структура песни</label></div>
+  </fieldset>
+
   <fieldset id="sqbox">
     <legend>Музыкальный квадрат</legend>
     <div class="square" id="square">
@@ -151,18 +164,6 @@
   <fieldset id="structbox">
     <legend>Структура песни</legend>
     <div id="struct"></div>
-  </fieldset>
-
-  <fieldset id="viewbox">
-    <legend>Что показывать</legend>
-    <div class="presets">
-      <button class="btn ghost" data-preset="count">Новичок · счёт</button>
-      <button class="btn ghost" data-preset="square">Счёт + квадрат</button>
-      <button class="btn ghost" data-preset="all">Всё</button>
-    </div>
-    <div class="row2"><input type="checkbox" id="v-count"><label for="v-count">счёт 1–8</label></div>
-    <div class="row2"><input type="checkbox" id="v-square"><label for="v-square">музыкальный квадрат</label></div>
-    <div class="row2"><input type="checkbox" id="v-struct"><label for="v-struct">структура песни</label></div>
   </fieldset>
 
   <fieldset id="dev" style="display:none">
@@ -185,6 +186,6 @@
   <div class="row2"><input type="checkbox" id="devmode"><label for="devmode">режим разработчика (разметка «1» для новых треков)</label></div>
   <div class="note">Выберите песню, нажмите ▶️ — подсвечивается текущий счёт (4 и 8 — «точка»). Темп можно замедлить до 50% и ускорить до 150%, тон при этом не меняется. Если счёт не совпадает со слухом, поправьте метки «1» в разделе «Разметка».</div>
 </main>
-<script src="trainer.js?v=46"></script>
+<script src="trainer.js?v=47"></script>
 </body>
 </html>
