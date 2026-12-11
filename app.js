@@ -201,9 +201,11 @@ function renderProfile(me) {
   meData = me;
   const u = me.user;
   const none = `<div class="muted">Пока ничего нет</div>`;
+  const tgUser = tg.initDataUnsafe && tg.initDataUnsafe.user;
+  const photo = tgUser && tgUser.id === u.id ? tgUser.photo_url : "";
   $("profile").innerHTML = `
     <div class="card hero">
-      <div class="avatar" style="background:hsl(${hue(u.id)},55%,50%)">${esc(initial(u.name))}</div>
+      <div class="avatar" style="background:hsl(${hue(u.id)},55%,50%)">${esc(initial(u.name))}${photo ? `<img src="${esc(photo)}" alt="" onerror="this.remove();loadAvatar()">` : ""}</div>
       <div><div class="name">${esc(u.name || "Без имени")}</div>
       <small>${u.username ? "@" + esc(u.username) : "ID " + u.id}</small>
       ${me.teaching && me.teaching.length ? `<div class="hero-badge"><span class="badge" title="${esc(me.teaching.join(", "))}">👨‍🏫 Преподаватель</span></div>` : ""}</div>
@@ -232,6 +234,7 @@ function renderProfile(me) {
       <div class="row"><div><small>${esc(h.date)} · ${esc(h.chat)}</small><br>${esc(lvl(h.old))} → ${esc(lvl(h.new))}</div></div>`).join("") || none}</div>
 `;
   myChats = me.chats;
+  if (!photo) loadAvatar();
 }
 
 let myChats = [];

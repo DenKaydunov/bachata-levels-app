@@ -82,7 +82,7 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px r
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: in .25s ease both; }
 .card h3 { margin: 0 0 10px; font-size: 12px; font-weight: 700; color: var(--hint); text-transform: uppercase; letter-spacing: .08em; }
 .hero { display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, rgba(255,77,141,.35), rgba(124,77,255,.35)); }
-.hero .avatar { width: 64px; height: 64px; font-size: 26px; box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
+.hero .avatar { position: relative; overflow: hidden; width: 64px; height: 64px; font-size: 26px; box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
 .hero .name { font-size: 20px; font-weight: 800; }
 .hero small { color: rgba(255,255,255,.7); }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
@@ -113,6 +113,7 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px r
 .cats .chip { background: rgba(255,255,255,.06); color: var(--hint); box-shadow: none; }
 .cats .chip.active { background: rgba(255,255,255,.16); color: var(--text); box-shadow: none; }
 .who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .avatar.sm { width: 30px; height: 30px; font-size: 13px; flex: none; }
 
 /* Компактная строка участника: ▼ понизить / ▲ повысить */
