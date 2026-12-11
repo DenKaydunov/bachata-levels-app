@@ -16,6 +16,7 @@ applyInset();
 ["safeAreaChanged", "fullscreenChanged"].forEach((e) => tg.onEvent(e, applyInset));
 
 const $ = (id) => document.getElementById(id);
+const MY_ID = tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
 let levels = {};
 let members = [];
 let filter = "all";
@@ -88,9 +89,9 @@ function render() {
   $("list").innerHTML = rows.map((m) => {
     const i = Math.max(keys.indexOf(m.level), 0); // без уровня = Дебютант
     return `
-    <div class="member compact">
+    <div class="member compact${m.id === MY_ID ? " me" : ""}">
       <div class="avatar" style="background:hsl(${hue(m.id)},55%,50%)">${esc(initial(m.name))}</div>
-      <div class="info"><div class="name">${esc(m.name)}</div>
+      <div class="info"><div class="name">${esc(m.name)}${m.id === MY_ID ? " (вы)" : ""}</div>
         <small>${esc(lvl(keys[i]))}${m.username ? ` · @${esc(m.username)}` : ""}</small></div>
       <div class="steps">
         <button class="step" data-u="${m.id}" data-d="-1" ${i === 0 ? "disabled" : ""}>▼</button>
@@ -256,7 +257,7 @@ async function loadTop(chatId) {
       $("top-body").innerHTML = `
         <div class="chips cats">${keys.map((k) => `<span class="chip ${k === cur ? "active" : ""}" data-k="${esc(k)}">${esc(lvl(k))}<b>${d.groups[k].length}</b></span>`).join("")}</div>
         ${d.groups[cur].map((m) => `
-          <div class="row"><div class="who"><div class="avatar sm" style="background:hsl(${hue(m.id)},45%,45%)">${esc(initial(m.name))}</div><span class="nm">${esc(m.name)}</span></div></div>`).join("") ||
+          <div class="row${m.id === MY_ID ? " me" : ""}"><div class="who"><div class="avatar sm" style="background:hsl(${hue(m.id)},45%,45%)">${esc(initial(m.name))}</div><span class="nm">${esc(m.name)}${m.id === MY_ID ? " (вы)" : ""}</span></div></div>`).join("") ||
           `<div class="muted">В этой категории пока никого нет</div>`}`;
       $("top-body").querySelectorAll(".chip").forEach((c) => (c.onclick = () => { cur = c.dataset.k; draw(); }));
     };

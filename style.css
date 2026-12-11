@@ -180,3 +180,8 @@ textarea { width: 100%; padding: 12px 14px; margin-bottom: 8px; font: inherit; f
 .beat-link small { color: var(--hint); }
 .beat-ico { font-size: 30px; flex: none; }
 #beat { padding: 12px; display: grid; gap: 10px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+/* свой ряд в списках */
+.member.me { background: rgba(255,77,141,.14); border-color: rgba(255,77,141,.45); }
+.member.me .name, .row.me .nm { color: var(--accent); }
+.row.me { background: rgba(255,77,141,.14); border: 1px solid rgba(255,77,141,.45); border-radius: 12px; padding: 8px 10px; margin: 2px 0; }
