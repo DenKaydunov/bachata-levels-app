@@ -80,6 +80,9 @@ function render() {
   const rows = members.filter((m) => {
     if (filter !== "all" && levelOf(m) !== filter) return false;
     return !q || m.name.toLowerCase().includes(q) || (m.username || "").toLowerCase().includes(q);
+   }).sort((a, b) => {
+    const ks = Object.keys(levels);
+    return ks.indexOf(levelOf(b)) - ks.indexOf(levelOf(a)) || a.name.localeCompare(b.name, "ru");
   });
   if (!rows.length) {
     $("list").innerHTML = `<div class="empty">Никого нет.<br>Участники появляются после первого сообщения в чате.</div>`;
