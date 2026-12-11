@@ -7,11 +7,13 @@ tg.disableVerticalSwipes?.();
 tg.onEvent("viewportChanged", () => !tg.isExpanded && tg.expand());
 // отступ сверху под системную шапку Telegram
 const applyInset = () => {
-  const top = ((tg.safeAreaInset && tg.safeAreaInset.top) || 0) + ((tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) || 0);
+  const top = (tg.safeAreaInset && tg.safeAreaInset.top) || 0;
   document.documentElement.style.setProperty("--tg-safe-top", top + "px");
 };
+// как в SportBot: на телефоне открываем во весь экран
+if (["android", "ios"].includes(tg.platform) && tg.requestFullscreen) { try { tg.requestFullscreen(); } catch (e) {} }
 applyInset();
-["safeAreaChanged", "contentSafeAreaChanged", "fullscreenChanged"].forEach((e) => tg.onEvent(e, applyInset));
+["safeAreaChanged", "fullscreenChanged"].forEach((e) => tg.onEvent(e, applyInset));
 
 const $ = (id) => document.getElementById(id);
 let levels = {};
