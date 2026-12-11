@@ -75,9 +75,6 @@
   .sq-mid span { color: var(--hint); font-size: 14px; min-height: 20px; }
   .note { font-size: 13px; color: var(--hint); line-height: 1.4; }
   body { padding-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-top, 0px)); }
-  .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
-  .presets .btn { width: auto; flex: 1; padding: 8px 10px; font-size: 13px; }
-  .presets .btn.on { background: var(--grad); color: #fff; }
   .square.only-count { display: block; }
   .square.only-count .c, .square.only-count .arr, .square.only-count .sq-mid { display: none; }
   .square.only-count .count { padding: 8px 0; }
@@ -143,11 +140,6 @@
 
   <fieldset id="viewbox">
     <legend>Что показывать</legend>
-    <div class="presets">
-      <button class="btn ghost" data-preset="count">Новичок · счёт</button>
-      <button class="btn ghost" data-preset="square">Счёт + квадрат</button>
-      <button class="btn ghost" data-preset="all">Всё</button>
-    </div>
     <div class="row2"><input type="checkbox" id="v-count"><label for="v-count">счёт 1–8</label></div>
     <div class="row2"><input type="checkbox" id="v-square"><label for="v-square">музыкальный квадрат</label></div>
     <div class="row2"><input type="checkbox" id="v-struct"><label for="v-struct">структура песни</label></div>
@@ -186,6 +178,6 @@
   <div class="row2"><input type="checkbox" id="devmode"><label for="devmode">режим разработчика (разметка «1» для новых треков)</label></div>
   <div class="note">Выберите песню, нажмите ▶️ — подсвечивается текущий счёт (4 и 8 — «точка»). Темп можно замедлить до 50% и ускорить до 150%, тон при этом не меняется. Если счёт не совпадает со слухом, поправьте метки «1» в разделе «Разметка».</div>
 </main>
-<script src="trainer.js?v=47"></script>
+<script src="trainer.js?v=48"></script>
 </body>
 </html>
