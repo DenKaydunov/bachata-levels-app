@@ -26,9 +26,10 @@ const PLAN = [
   { need: [1, 2, 3, 5, 6, 7] },
   { need: [1, 2, 3, 4, 5, 6, 7, 8], label: "Все 8 счетов!" },
   { k: 2 }, { k: 3 }, { k: 3 }, { k: 4 }, { k: 4 }, { k: 6 },
+  { need: [1], mark: "sq", label: "«1» только в начале квадрата" }, { need: [1], mark: "sq" }, { need: [1], mark: "sq" }, { need: [1], mark: "sq" },
   { k: 2, speed: SPEED_UP, label: "Темп выше!" }, { k: 2 }, { k: 2 }, { k: 4 }, { k: 4 },
-  { k: 2, group: 3, speed: SPEED_UP, label: "Финальная песня!" },
-  { k: 3 }, { k: 4 }, { k: 4 }, { k: 5 }, { k: 5 },
+  { need: [1], mark: "br", group: 3, speed: SPEED_UP, label: "Финальная песня! Лови мост" }, { need: [1], mark: "br" }, { need: [1], mark: "br" },
+  { k: 2 }, { k: 3 }, { k: 4 }, { k: 4 }, { k: 5 }, { k: 5 },
   { k: 4, speed: 1.25, label: "Темп выше!" }, { k: 5 }, { k: 5 }, { k: 6 }, { k: 6 }, { k: 7 },
   { k: 2, speed: 1.5, label: "Максимальный темп!" }, { k: 3 }, { k: 4 }, { k: 5 },
 ];
@@ -66,6 +67,7 @@ function buildLevels() {
 }
 
 let allTracks = [];
+let bridgeTracks = []; // песни, где есть мосты
 let grid = null; // { step, first, duration }
 let audio = null;
 let lastAudioTime = 0;
@@ -84,7 +86,25 @@ const songTime = () => {
   if (audio.paused || audio.seeking || audio.readyState < 3) return ct;
   return ct + Math.min(0.05, (now - lastPerf) / 1000) * rate;
 };
-function buildBeats(ones, step, duration, bpm2) {
+// для каждой «1»: sq — начало квадрата (каждые 4 восьмёрки), br — начало моста
+function structFlags(info) {
+  const ones = info.ones || [];
+  const step = 60 / info.bpm;
+  const stAt = (i) => (info.bpm2 && i >= info.bpm2.from ? 60 / info.bpm2.bpm : step);
+  const brk = new Set();
+  (info.breaks || []).forEach((b) => { for (let k = 0; k < b.eights; k++) brk.add(b.from + k); });
+  const intro = info.intro || 0;
+  let rp = 0;
+  return ones.map((x, i) => {
+    if (brk.has(i) || i < intro) return {};
+    rp = i > intro && !brk.has(i - 1) && Math.abs(x - ones[i - 1] - 8 * stAt(i - 1)) < stAt(i - 1) / 2 ? rp + 1 : 0;
+    const next = ones[i + 1];
+    if (next && next - x < 7.5 * stAt(i)) return { br: true };
+    return { sq: rp % 4 === 0 };
+  });
+}
+
+function buildBeats(ones, step, duration, bpm2, flags) {
   beats = [];
   if (!ones || !ones.length) ones = [0];
   // до первой «1» считаем назад с шагом темпа
@@ -94,7 +114,7 @@ function buildBeats(ones, step, duration, bpm2) {
     const st = bpm2 && i >= bpm2.from ? 60 / bpm2.bpm : step; // смена темпа в середине песни
     const n = next ? Math.max(1, Math.round((next - t) / st)) : 8;
     const d = next ? (next - t) / n : step;
-    for (let q = 0; q < n; q++) beats.push({ t: t + q * d, c: (q % 8) + 1, cyc: i });
+    for (let q = 0; q < n; q++) beats.push({ t: t + q * d, c: (q % 8) + 1, cyc: i, ...(q === 0 && flags ? flags[i] : null) });
   });
   const last = ones[ones.length - 1];
   const lastStep = bpm2 ? 60 / bpm2.bpm : step;
@@ -124,6 +144,16 @@ function buildCount() {
 
 function renderTarget() {
   const n = need();
+  const mark = LEVELS[lvl].mark;
+  if (mark) {
+    $("task").textContent = mark === "sq" ? "Попади в «1» в начале квадрата (после каждых 4 восьмёрок)" : "Попади в начало моста (бридж)";
+    const t = $("target");
+    t.textContent = mark === "sq" ? "1" : "Мост";
+    t.style.fontSize = "96px";
+    let fs = 96;
+    while (t.scrollWidth > t.clientWidth && fs > 20) { fs -= 4; t.style.fontSize = fs + "px"; }
+    return;
+  }
   $("task").textContent = n.length > 1 ? "Попади в указанные счета за одну восьмёрку" : "Попади в указанный счёт";
   const t = $("target");
   t.innerHTML = n.map((c) => (got.has(c) ? `<span style="opacity:.35">${c}</span>` : c)).join(" · ");
@@ -136,7 +166,7 @@ function renderTarget() {
 async function loadTrack(id) {
   const info = await (await fetch(`${id}.json`, { cache: "no-cache" })).json();
   grid = { step: 60 / info.bpm, first: info.first + SHIFT * (60 / info.bpm), duration: info.duration };
-  buildBeats(info.ones ? info.ones.map((t) => t + SHIFT * grid.step) : [grid.first], grid.step, grid.duration, info.bpm2);
+  buildBeats(info.ones ? info.ones.map((t) => t + SHIFT * grid.step) : [grid.first], grid.step, grid.duration, info.bpm2, info.ones ? structFlags(info) : null);
   $("song").textContent = `${info.artist ? "👤 " + info.artist + " — " : ""}🎵 ${info.title || id}`;
   // трек целиком в память: перемотка и время воспроизведения без сетевых задержек
   const blob = await (await fetch(info.audio || `${id}.wav`)).blob();
@@ -163,11 +193,11 @@ async function startLevel() {
       if (playing) audio.play();
     }
     if (lv.speed !== undefined) { rate = lv.speed; audio.playbackRate = rate; }
-    if (lv.label) {
-      verdict("good", lv.label);
-      pauseUntil = performance.now() + 5 * grid.step * 1000 / rate;
-    } else pauseUntil = 0;
   }
+  if (lv.label) {
+    verdict("good", lv.label);
+    pauseUntil = performance.now() + 5 * grid.step * 1000 / rate;
+  } else pauseUntil = 0;
   levelStart = Math.max(performance.now(), pauseUntil === Infinity ? 0 : pauseUntil);
   render();
 }
@@ -233,13 +263,15 @@ function tap() {
   const b = beats[nearest(t - calib())];
   const dt = (t - calib() - b.t) / rate;
   const c = b.c;
-  logTap(t, dt, b, Math.abs(dt) <= win && need().includes(c) && !got.has(c));
-  if (Math.abs(dt) <= win && need().includes(c) && !got.has(c)) {
+  const mark = LEVELS[lvl].mark;
+  const okTap = Math.abs(dt) <= win && need().includes(c) && !got.has(c) && (!mark || b[mark]);
+  logTap(t, dt, b, okTap);
+  if (okTap) {
     const cyc = b.cyc;
     if (cycle !== cyc) { cycle = cyc; got = new Set(); }
     hit(c, dt);
   } else {
-    miss(Math.abs(dt) > win ? "Мимо бита" : need().includes(c) ? "Уже было" : `Это счёт ${c}`);
+    miss(Math.abs(dt) > win ? "Мимо бита" : mark && need().includes(c) ? (mark === "sq" ? "Это не начало квадрата" : "Это не начало моста") : need().includes(c) ? "Уже было" : `Это счёт ${c}`);
   }
 }
 
@@ -268,7 +300,10 @@ async function start() {
   const shuffled = [...allTracks].sort(() => Math.random() - 0.5);
   const first = TRACK_PARAM || shuffled[0];
   const rest = shuffled.filter((t) => t !== first);
-  trackIds = DEV ? [first, first, first, first] : [first, ...[0, 1, 2].map((i) => rest[i % Math.max(1, rest.length)] || first)];
+  // у финальной песни должны быть мосты, иначе уровни «начало моста» не пройти
+  const last = rest.find((t) => bridgeTracks.includes(t)) || bridgeTracks.find((t) => t !== first) || rest[0] || first;
+  const mid = rest.filter((t) => t !== last);
+  trackIds = DEV ? [first, first, first, first] : [first, ...[0, 1].map((i) => mid[i % Math.max(1, mid.length)] || first), last];
   curTrack = null; rate = 1; audio.playbackRate = 1;
   playing = true;
   $("stop").style.display = "";
@@ -342,6 +377,8 @@ async function devPicker() {
   renderHistory();
   if (DEV) $("sub").textContent = "🛠 Режим разработчика: промахи не считаются, журнал нажатий внизу";
   allTracks = await (await fetch("tracks.json", { cache: "no-cache" })).json();
+  bridgeTracks = (await Promise.all(allTracks.map((id) => fetch(`${id}.json`).then((r) => r.json())
+    .then((j) => (j.ones && structFlags(j).some((f) => f.br) ? id : null)).catch(() => null)))).filter(Boolean);
   audio = new Audio();
   audio.loop = true;
   if (DEV) { TRACK_PARAM = TRACK_PARAM || allTracks[0]; await devPicker(); }
