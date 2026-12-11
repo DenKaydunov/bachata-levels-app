@@ -307,7 +307,10 @@ async function devPicker() {
   lv.style.cssText = "width:70px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px";
   const go = () => { location.search = `?dev=1&track=${sel.value}&level=${Math.max(1, parseInt(lv.value, 10) || 1)}`; };
   sel.onchange = go; lv.onchange = go;
-  box.append(sel, lv);
+  const cap = document.createElement("span");
+  cap.textContent = "уровень";
+  cap.style.cssText = "align-self:center;font-size:12px;color:var(--hint)";
+  box.append(sel, cap, lv);
   $("sub").after(box);
 }
 
