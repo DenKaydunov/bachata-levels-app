@@ -227,7 +227,7 @@ function frame() {
   document.querySelectorAll("#square .arr").forEach((a) => a.classList.toggle("on", !off && !st.bridge && Number(a.dataset.e) === st.eight));
   document.querySelectorAll("#square .br").forEach((c) => c.classList.toggle("on", !off && st.bridge && Number(c.dataset.k) === ((cnt - 1) % 4) + 1));
   $("square").classList.toggle("isbridge", !off && !st.intro && st.bridge);
-  $("sqeight").textContent = !st.none ? (st.brk ? "Проигрыш" : st.intro ? "Вступление" : st.bridge ? "МОСТ" : `${st.eight + 1} / 4`) : "–";
+  $("sqeight").textContent = !st.none ? (st.brk ? `Проигрыш ${st.idx - blocks[blockOf[st.idx]].first + 1} / ${blocks[blockOf[st.idx]].n}` : st.intro ? "Вступление" : st.bridge ? "МОСТ" : `${st.eight + 1} / 4`) : "–";
   $("sqnote").textContent = st.pre ? "" : st.none ? "разметки нет" : st.bridge ? "бридж: 4 счёта, дальше новый квадрат с «1»" : st.eight === 3 && cnt >= 7 ? "подводка к новому квадрату" : "восьмёрка";
   if (audio.duration) {
     $("cur").textContent = fmt(audio.currentTime);
