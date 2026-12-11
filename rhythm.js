@@ -10,40 +10,50 @@ const DECAY_PER_SEC = 0.5; // чем дольше думаем, тем мень�
 const SPEED_UP = 1.2;
 // как в Agua: одиночные счета → быстрее → новая песня → наборы счетов; batch = 7 случайных счетов подряд
 const PLAN = [
-  { need: [1], group: 0, label: "Поймай ритм и начнём!" },
-  { need: [5] }, { need: [3] }, { need: [7] }, { need: [2] }, { need: [6] }, { need: [4] }, { need: [8] },
-  { need: [1], speed: SPEED_UP, label: "А если немного побыстрее?" },
+  { k: 1, perm: 8, group: 0, label: "Поймай ритм и начнём!" },
+  { k: 1, speed: SPEED_UP, label: "А если немного побыстрее?" },
   { batch: 7 },
-  { need: [1], group: 1, speed: 1, label: "Пора сменить пластинку!" },
+  { k: 1, group: 1, speed: 1, label: "Пора сменить пластинку!" },
   { batch: 7 },
-  { need: [1], speed: SPEED_UP, label: "И прибавим скорости!" },
+  { k: 1, speed: SPEED_UP, label: "И прибавим скорости!" },
   { batch: 7 },
   { need: [1, 2, 3, 4, 5, 6, 7, 8], group: 2, speed: 1, label: "Следующий трек! Попади во все счета" },
-  { need: [1, 5] }, { need: [2, 5, 8] }, { need: [1, 4, 7] }, { need: [1, 3, 5, 7] }, { need: [2, 4, 6, 8] },
-  { need: [1, 2, 3, 5, 6, 7] },
-  { need: [1, 6], speed: SPEED_UP, label: "А если так?" },
-  { need: [2, 4] }, { need: [2, 3, 6, 8], pts: 15 }, { need: [3, 5] }, { need: [2, 4, 5, 7], pts: 15 },
-  { need: [1, 4, 5, 8], group: 3, speed: 1, label: "Финальная песня!" },
-  { need: [3, 4, 7], pts: 15 }, { need: [1, 2, 4, 6, 7], pts: 15 },
-  { need: [2, 8], speed: SPEED_UP, label: "Финал на повышенной скорости" },
-  { need: [1, 3, 6, 8], pts: 20 }, { need: [2, 3, 5, 7, 8], pts: 20 },
+  { k: 2 }, { k: 3 }, { k: 3 }, { k: 4 }, { k: 4 }, { k: 6 },
+  { k: 2, speed: SPEED_UP, label: "А если так?" },
+  { k: 2 }, { k: 4, pts: 15 }, { k: 2 }, { k: 4, pts: 15 },
+  { k: 4, group: 3, speed: 1, label: "Финальная песня!" },
+  { k: 3, pts: 15 }, { k: 5, pts: 15 },
+  { k: 2, speed: SPEED_UP, label: "Финал на повышенной скорости" },
+  { k: 4, pts: 20 }, { k: 5, pts: 20 },
 ];
 let LEVELS = [];
 let trackIds = []; // песни по группам (меняются в ходе игры)
 
+const ALL = [1, 2, 3, 4, 5, 6, 7, 8];
+const sample = (arr, k) => { const a = [...arr]; const r = []; while (r.length < k) r.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return r.sort((x, y) => x - y); };
+
+// числа каждый раз случайные: perm — первые N одиночных счетов в случайном порядке, k — размер случайного набора
 function buildLevels() {
   const out = [];
-  let prev = 1;
+  let prev = 0;
   PLAN.forEach((l) => {
     if (l.batch) {
-      const pool = [1, 2, 3, 4, 5, 6, 7, 8].filter((c) => c !== prev);
+      const pool = ALL.filter((c) => c !== prev);
       for (let i = 0; i < l.batch; i++) {
-        const j = Math.floor(Math.random() * pool.length);
-        const c = pool.splice(j, 1)[0];
+        const c = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
         out.push({ need: [c] });
-        if (!pool.length) pool.push(...[1, 2, 3, 4, 5, 6, 7, 8].filter((x) => x !== c));
+        if (!pool.length) pool.push(...ALL.filter((x) => x !== c));
         prev = c;
       }
+    } else if (l.perm) {
+      const order = sample(ALL, 8).sort(() => Math.random() - 0.5);
+      order.forEach((c, i) => out.push(i === 0 ? { ...l, need: [c] } : { need: [c] }));
+      prev = order[order.length - 1];
+    } else if (l.k) {
+      let need;
+      do { need = sample(ALL, l.k); } while (l.k === 1 && need[0] === prev);
+      out.push({ ...l, need });
+      prev = need[need.length - 1];
     } else { out.push(l); prev = l.need[l.need.length - 1]; }
   });
   return out;
@@ -52,7 +62,6 @@ function buildLevels() {
 let allTracks = [];
 let grid = null; // { step, first, duration }
 let audio = null;
-let loops = 0;
 let lastAudioTime = 0;
 let playing = false;
 
@@ -60,22 +69,42 @@ let curTrack = null;
 let lvl, misses, score, win, levelStart, levelMisses, got, cycle;
 
 let rate = 1;
-const calib = () => (Number($("calib").value) / 1000) * rate;
-const songTime = () => loops * grid.duration + audio.currentTime;
-const beatTime = (k) => grid.first + k * grid.step + calib();
-let onesK = [0]; // индексы битов сетки, на которых «1» (после мостов сдвигаются)
-const oneBefore = (k) => {
-  let r = onesK[0];
-  for (const o of onesK) { if (o <= k) r = o; else break; }
-  return r;
+const calib = () => 0;
+// audio.currentTime обновляется рывками (десятки мс), поэтому между обновлениями досчитываем время сами
+let lastCT = -1, lastPerf = 0;
+const songTime = () => {
+  const now = performance.now(), ct = audio.currentTime;
+  if (ct !== lastCT) { lastCT = ct; lastPerf = now; }
+  if (audio.paused || audio.seeking || audio.readyState < 3) return ct;
+  return ct + Math.min(0.05, (now - lastPerf) / 1000) * rate;
 };
-const countOf = (k) => ((((k - oneBefore(k)) % 8) + 8) % 8) + 1;
-const cycleOf = (k) => oneBefore(k) + 8 * Math.floor((k - oneBefore(k)) / 8);
+function buildBeats(ones, step, duration, bpm2) {
+  beats = [];
+  if (!ones || !ones.length) ones = [0];
+  // до первой «1» считаем назад с шагом темпа
+  for (let m = Math.ceil(ones[0] / step); m >= 1; m--) beats.push({ t: ones[0] - m * step, c: ((8 - m) % 8 + 8) % 8 + 1, cyc: -1 });
+  ones.forEach((t, i) => {
+    const next = ones[i + 1];
+    const st = bpm2 && i >= bpm2.from ? 60 / bpm2.bpm : step; // смена темпа в середине песни
+    const n = next ? Math.max(1, Math.round((next - t) / st)) : 8;
+    const d = next ? (next - t) / n : step;
+    for (let q = 0; q < n; q++) beats.push({ t: t + q * d, c: (q % 8) + 1, cyc: i });
+  });
+  const last = ones[ones.length - 1];
+  const lastStep = bpm2 ? 60 / bpm2.bpm : step;
+  for (let q = 8; last + q * lastStep < duration; q++) beats.push({ t: last + q * lastStep, c: (q % 8) + 1, cyc: ones.length - 1 + Math.floor(q / 8) });
+}
+// ближайшая доля к моменту t (в секундах трека)
+function nearest(t) {
+  let lo = 0, hi = beats.length - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (beats[mid].t <= t) lo = mid; else hi = mid; }
+  return Math.abs(beats[hi].t - t) < Math.abs(beats[lo].t - t) ? hi : lo;
+}
 const need = () => LEVELS[lvl].need;
 
 // окно попадания сужается с уровнем; первые уровни показывают счёт
 const windowFor = (i) => Math.max(0.08, 0.19 - 0.008 * i);
-const countVisible = () => $("showcount").checked && lvl < 3;
+const countVisible = () => lvl < 3;
 const rewardNow = () => {
   const max = LEVELS[lvl].pts || REWARD_MAX;
   const base = Math.max(REWARD_MIN, max - Math.max(0, performance.now() - levelStart) / 1000 * DECAY_PER_SEC);
@@ -96,10 +125,14 @@ function renderTarget() {
 async function loadTrack(id) {
   const info = await (await fetch(`${id}.json`, { cache: "no-cache" })).json();
   grid = { step: 60 / info.bpm, first: info.first + SHIFT * (60 / info.bpm), duration: info.duration };
-  onesK = info.ones ? info.ones.map((t) => Math.round((t - grid.first) / grid.step)) : [0];
+  buildBeats(info.ones ? info.ones.map((t) => t + SHIFT * grid.step) : [grid.first], grid.step, grid.duration, info.bpm2);
   $("song").textContent = `${info.artist ? "👤 " + info.artist + " — " : ""}🎵 ${info.title || id}`;
-  audio.src = info.audio || `${id}.wav`;
-  loops = 0; lastAudioTime = 0;
+  // трек целиком в память: перемотка и время воспроизведения без сетевых задержек
+  const blob = await (await fetch(info.audio || `${id}.wav`)).blob();
+  if (audio.dataset.url) URL.revokeObjectURL(audio.dataset.url);
+  audio.dataset.url = URL.createObjectURL(blob);
+  audio.src = audio.dataset.url;
+  lastAudioTime = 0;
   await new Promise((r) => { audio.onloadedmetadata = r; });
   audio.currentTime = Math.random() * Math.max(0, grid.duration - 30);
 }
@@ -170,15 +203,28 @@ function hit(c, dt) {
   render();
 }
 
+// журнал нажатий: ?debug=1 показывает его под игрой (и пишет в консоль)
+const tapLog = [];
+function logTap(t, dt, b, ok) {
+  const m = Math.floor(t / 60), sec = (t % 60).toFixed(2).padStart(5, "0");
+  const line = `${ok ? "✅" : "❌"} ${curTrack} ${m}:${sec} ур.${lvl + 1} нужно ${need().join("+")} → счёт ${b.c}, ${dt >= 0 ? "+" : "−"}${Math.round(Math.abs(dt) * 1000)} мс (окно ±${Math.round(win * 1000)})`;
+  tapLog.unshift(line);
+  tapLog.length = Math.min(tapLog.length, 40);
+  console.log(line);
+  const el = document.getElementById("dbg");
+  if (el) el.textContent = tapLog.join("\n");
+}
+
 function tap() {
   if (!playing) return start();
   const t = songTime();
-  const k = Math.round((t - grid.first - calib()) / grid.step);
   if (performance.now() < pauseUntil) return;
-  const dt = (t - beatTime(k)) / rate;
-  const c = countOf(k);
+  const b = beats[nearest(t - calib())];
+  const dt = (t - calib() - b.t) / rate;
+  const c = b.c;
+  logTap(t, dt, b, Math.abs(dt) <= win && need().includes(c) && !got.has(c));
   if (Math.abs(dt) <= win && need().includes(c) && !got.has(c)) {
-    const cyc = cycleOf(k);
+    const cyc = b.cyc;
     if (cycle !== cyc) { cycle = cyc; got = new Set(); }
     hit(c, dt);
   } else {
@@ -188,17 +234,17 @@ function tap() {
 
 function frame() {
   if (!playing) return;
-  if (audio.currentTime < lastAudioTime - 1) loops++; // трек зациклился
+  const wrapped = audio.currentTime < lastAudioTime - 1; // трек зациклился
   lastAudioTime = audio.currentTime;
   const t = songTime();
-  const k = Math.round((t - grid.first - calib()) / grid.step);
+  const b = beats[nearest(t)];
   document.querySelectorAll("#count span").forEach((s) => {
-    const on = countVisible() && Number(s.dataset.n) === countOf(k) && Math.abs(t - beatTime(k)) < 0.09;
+    const on = countVisible() && Number(s.dataset.n) === b.c && Math.abs(t - b.t) < 0.09 * rate;
     s.classList.toggle("on", on);
-    s.style.visibility = countVisible() || !$("showcount").checked ? "visible" : "hidden";
+    s.style.visibility = countVisible() ? "visible" : "hidden";
   });
   // восьмёрка прошла, а не все счета набраны: начинаем заново без штрафа
-  if (cycle !== null && k > cycle + 8) { got = new Set(); cycle = null; renderTarget(); }
+  if (cycle !== null && (wrapped || b.cyc !== cycle)) { got = new Set(); cycle = null; renderTarget(); }
   $("reward").textContent = rewardNow();
   requestAnimationFrame(frame);
 }
@@ -228,21 +274,34 @@ function gameOver(won, manual) {
   $("stop").style.display = "none";
   $("tap").textContent = `${won ? "🏆 Победа! Все уровни пройдены" : manual ? "Игра завершена" : "Игра окончена"}: ${score} очков. Ещё раз?`;
   document.querySelectorAll("#count span").forEach((s) => s.classList.remove("on"));
+  const h = JSON.parse(localStorage.getItem("rhythmHistory") || "[]");
+  h.unshift({ d: Date.now(), lvl: lvl + 1, of: LEVELS.length, score, won, song: $("song").textContent.replace(/^🎵\s*/, "") });
+  localStorage.setItem("rhythmHistory", JSON.stringify(h.slice(0, 30)));
+  renderHistory();
   render();
+}
+
+function renderHistory() {
+  const h = JSON.parse(localStorage.getItem("rhythmHistory") || "[]");
+  $("history").innerHTML = h.length
+    ? h.map((r) => {
+        const dt = new Date(r.d);
+        const when = dt.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" }) + " " + dt.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+        return `<div class="hrow"><span>${when}</span><span>${r.won ? "🏆" : "ур."} ${r.lvl}/${r.of}</span><b>${r.score}</b></div>`;
+      }).join("")
+    : '<div class="muted">Пока нет попыток</div>';
 }
 
 (async () => {
   buildCount();
+  { const d = document.createElement("pre"); d.id = "dbg"; d.style.cssText = "font-size:11px;white-space:pre-wrap;color:#9fb;margin-top:10px"; $("history").after(d); }
+  renderHistory();
   allTracks = await (await fetch("tracks.json", { cache: "no-cache" })).json();
   audio = new Audio();
   audio.loop = true;
   const t0 = TRACK_PARAM || allTracks[Math.floor(Math.random() * allTracks.length)];
   await loadTrack(t0);
   $("stop").onclick = () => playing && gameOver(false, true);
-  $("calib").value = localStorage.getItem("rhythmCalib") || 0;
-  const showCalib = () => ($("calibv").textContent = `${$("calib").value} мс`);
-  $("calib").oninput = () => { localStorage.setItem("rhythmCalib", $("calib").value); showCalib(); };
-  showCalib();
   $("tap").addEventListener("pointerdown", (e) => { e.preventDefault(); tap(); });
   document.addEventListener("keydown", (e) => {
     if (e.code === "Space" && !e.repeat) { e.preventDefault(); tap(); }

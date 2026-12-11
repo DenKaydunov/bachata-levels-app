@@ -13,7 +13,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body {
   margin: 0; font-family: -apple-system, "SF Pro Text", system-ui, sans-serif;
-  min-height: 100vh; overflow-x: hidden; color: var(--text); background-color: var(--bg);
+  min-height: 100vh; min-height: var(--tg-viewport-stable-height, 100vh); overflow-x: hidden; color: var(--text); background-color: var(--bg);
   background-image:
     radial-gradient(60% 40% at 90% -5%, rgba(255,77,141,.35), transparent 70%),
     radial-gradient(55% 40% at -10% 25%, rgba(124,77,255,.30), transparent 70%),
@@ -159,3 +159,13 @@ textarea { width: 100%; padding: 12px 14px; margin-bottom: 8px; font: inherit; f
 .hw-item.locked { opacity: .55; }
 .card.wrong { border-color: #ff5c5c; }
 .cells { padding: 0 0 8px; font-size: 13px; color: var(--hint); }
+
+/* Нижняя навигация */
+#tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; margin: 0; gap: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); border-radius: 0; border: 0; border-top: 1px solid var(--line); background: rgba(21,10,36,.85); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; border-radius: 12px; font-size: 11px; letter-spacing: 0; background: none; box-shadow: none; }
+.tab em { font-style: normal; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tab.active { background: none; box-shadow: none; color: var(--accent); }
+.tab.active svg { filter: drop-shadow(0 2px 6px rgba(255,77,141,.5)); }
+#list, #profile, #dancers, #prep, #hw { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+#toast { bottom: calc(84px + env(safe-area-inset-bottom)); }

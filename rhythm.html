@@ -23,8 +23,11 @@
   .row2 { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; color: var(--hint); }
   .row2 input[type=range] { margin: 0; padding: 0; flex: 1; }
   .row2 input[type=checkbox] { width: auto; margin: 0; }
+  .note ul { margin: 6px 0 0; padding-left: 20px; }
+  .note li { margin-bottom: 4px; }
   .note { font-size: 13px; color: var(--hint); margin-top: 18px; line-height: 1.4; }
   body { padding-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-top, 0px)); }
+  .hrow { display: flex; justify-content: space-between; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 4px; font-size: 14px; }
   .backbtn { background: transparent; color: var(--hint); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; font-size: 14px; cursor: pointer; }
   .backbtn[hidden] { display: none; }
 </style>
@@ -73,11 +76,20 @@
     <div>очков<b id="score">0</b></div>
   </div>
   <button class="btn" id="stop" style="display:none;background:transparent;color:var(--hint);border:1px solid var(--hint);margin-top:12px">Закончить игру</button>
-  <div class="row2"><input type="checkbox" id="showcount" checked><label for="showcount">показывать счёт (на высоких уровнях скрывается сам)</label></div>
-  <div class="row2">Задержка <input type="range" id="calib" min="-250" max="250" step="5" value="0"><b id="calibv">0 мс</b></div>
-  <div class="note">Нажмите на кнопку (или пробел) ровно на названном счёте. Если счетов несколько — нужно попасть во все за одну восьмёрку. Чем дольше думаете, тем меньше награда за уровень; каждый промах отнимает 3 очка от неё. 5 промахов — игра окончена, пройдены все уровни — победа. Трек стартует с случайного места. На 4 и 8 — «точка» (пунктирные кружки).
-  Если кажется, что вы попадаете раньше или позже, подвиньте «Задержку» (Bluetooth-наушники дают 100–200 мс).</div>
+  <h3 style="margin:18px 0 6px;font-size:15px">История попыток</h3>
+  <div id="history"></div>
+  <div class="note">
+    <b>Правила</b>
+    <ul>
+      <li>Жми кнопку или пробел ровно на названном счёте.</li>
+      <li>Если счетов несколько, попади во все за одну восьмёрку.</li>
+      <li>Чем дольше думаешь, тем меньше награда за уровень.</li>
+      <li>Каждый промах отнимает 3 очка от награды.</li>
+      <li>5 промахов, и игра окончена. Пройдёшь все уровни, и это победа.</li>
+      <li>Песня стартует со случайного места. Счета 4 и 8 отмечены пунктирными кружками.</li>
+    </ul>
+  </div>
 </main>
-<script src="rhythm.js?v=11"></script>
+<script src="rhythm.js?v=24"></script>
 </body>
 </html>

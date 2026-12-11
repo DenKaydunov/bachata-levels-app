@@ -9,9 +9,10 @@
   main { max-width: 560px; margin: 0 auto; padding: 16px 12px 40px; }
   @media (min-width: 980px) {
     main { max-width: 1020px; display: grid; grid-template-columns: 560px 1fr; column-gap: 20px; align-items: start; }
-    main > h1 { grid-column: 1 / 3; }
-    main > fieldset { grid-column: 1; }
-    #structbox { display: block; grid-column: 2; grid-row: 2 / span 8; position: sticky; top: 12px; }
+    main > * { grid-column: 1 / 3; }
+    main > h1, main > h1 + fieldset { grid-column: 1; }
+    #sqbox { grid-column: 1; grid-row: 4; }
+    #structbox { display: block; grid-column: 2; grid-row: 4; position: sticky; top: 12px; }
   }
   #struct { max-height: 38vh; overflow-y: auto; position: relative; }
   @media (min-width: 980px) { #struct { max-height: calc(100vh - 90px); } }
@@ -39,7 +40,7 @@
   .song { font-size: 18px; font-weight: 700; }
   .pickwrap { position: relative; }
   .pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; user-select: none; }
-  .pick .chev { color: var(--hint); font-size: 16px; transition: transform .15s; }
+  .pick .chev { color: var(--hint); font-size: 26px; line-height: 1; transition: transform .15s; }
   .pick.open .chev { transform: rotate(180deg); }
   #picklist { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; max-height: 50vh; overflow-y: auto; background: #2a1a44; border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
   #picklist[hidden] { display: none; }
@@ -130,7 +131,7 @@
     <div class="row2"><input type="checkbox" id="auto" checked><label for="auto">переходить к следующей песне</label></div>
   </fieldset>
 
-  <fieldset>
+  <fieldset id="sqbox">
     <legend>Музыкальный квадрат</legend>
     <div class="square" id="square">
       <div class="count" id="count"></div>
@@ -163,6 +164,6 @@
   <div class="row2"><input type="checkbox" id="devmode"><label for="devmode">режим разработчика (разметка «1» для новых треков)</label></div>
   <div class="note">Выберите песню, нажмите ▶️ — подсвечивается текущий счёт (4 и 8 — «точка»). Темп можно замедлить до 50% и ускорить до 150%, тон при этом не меняется. Если счёт не совпадает со слухом, поправьте метки «1» в разделе «Разметка».</div>
 </main>
-<script src="trainer.js?v=41"></script>
+<script src="trainer.js?v=43"></script>
 </body>
 </html>

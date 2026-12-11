@@ -1,6 +1,10 @@
 const tg = window.Telegram.WebApp;
 tg.ready();
 tg.expand();
+tg.disableVerticalSwipes?.();
+// на некоторых клиентах первый expand() теряется — повторяем, пока окно не раскрыто
+[100, 400, 1000].forEach((ms) => setTimeout(() => !tg.isExpanded && tg.expand(), ms));
+tg.onEvent("viewportChanged", () => !tg.isExpanded && tg.expand());
 
 const $ = (id) => document.getElementById(id);
 let levels = {};
