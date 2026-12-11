@@ -169,3 +169,5 @@ textarea { width: 100%; padding: 12px 14px; margin-bottom: 8px; font: inherit; f
 .tab.active svg { filter: drop-shadow(0 2px 6px rgba(255,77,141,.5)); }
 #list, #profile, #dancers, #prep, #hw { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 #toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+.hero small { display: block; margin-top: 2px; }
+.hero-badge { margin-top: 8px; }

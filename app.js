@@ -137,7 +137,7 @@ function renderProfile(me) {
       <div class="avatar" style="background:hsl(${hue(u.id)},55%,50%)">${esc(initial(u.name))}</div>
       <div><div class="name">${esc(u.name || "Без имени")}</div>
       <small>${u.username ? "@" + esc(u.username) : "ID " + u.id}</small>
-      ${me.teaching && me.teaching.length ? `<br><span class="badge" title="${esc(me.teaching.join(", "))}">👨‍🏫 Преподаватель</span>` : ""}</div>
+      ${me.teaching && me.teaching.length ? `<div class="hero-badge"><span class="badge" title="${esc(me.teaching.join(", "))}">👨‍🏫 Преподаватель</span></div>` : ""}</div>
     </div>
     <div class="card"><h3>Мои уровни</h3>${me.chats.map((c) => `
       <div class="row"><div>${esc(c.title)}${c.level && c.since ? `<br><small>с ${esc(c.since)}</small>` : ""}</div>
