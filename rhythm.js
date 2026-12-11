@@ -294,6 +294,23 @@ function renderHistory() {
     : '<div class="muted">Пока нет попыток</div>';
 }
 
+async function devPicker() {
+  const titles = await Promise.all(allTracks.map((id) => fetch(`${id}.json`, { cache: "no-cache" }).then((r) => r.json()).then((j) => j.title).catch(() => id)));
+  const box = document.createElement("div");
+  box.style.cssText = "margin:8px 0;display:flex;gap:8px";
+  const sel = document.createElement("select");
+  sel.style.cssText = "flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px";
+  allTracks.forEach((id, i) => sel.add(new Option(`${titles[i]} (${id})`, id, false, id === TRACK_PARAM)));
+  const lv = document.createElement("input");
+  lv.type = "number"; lv.min = 1; lv.value = Q.get("level") || 1;
+  lv.title = "Начальный уровень";
+  lv.style.cssText = "width:70px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px";
+  const go = () => { location.search = `?dev=1&track=${sel.value}&level=${Math.max(1, parseInt(lv.value, 10) || 1)}`; };
+  sel.onchange = go; lv.onchange = go;
+  box.append(sel, lv);
+  $("sub").after(box);
+}
+
 (async () => {
   buildCount();
   { const d = document.createElement("pre"); d.id = "dbg"; d.style.cssText = "font-size:11px;white-space:pre-wrap;color:#9fb;margin-top:10px"; $("history").after(d); }
@@ -302,6 +319,7 @@ function renderHistory() {
   allTracks = await (await fetch("tracks.json", { cache: "no-cache" })).json();
   audio = new Audio();
   audio.loop = true;
+  if (DEV) await devPicker();
   const t0 = TRACK_PARAM || allTracks[Math.floor(Math.random() * allTracks.length)];
   await loadTrack(t0);
   $("stop").onclick = () => playing && gameOver(false, true);
