@@ -111,7 +111,7 @@ function nearest(t) {
 const need = () => LEVELS[lvl].need;
 
 // окно попадания сужается с уровнем; первые уровни показывают счёт
-const windowFor = (i) => Math.max(0.08, 0.19 - 0.008 * i);
+const windowFor = () => 0.2; // окно попадания ±200 мс на всех уровнях
 const countVisible = () => lvl < 3;
 const rewardNow = () => {
   const max = LEVELS[lvl].pts || REWARD_MAX;
