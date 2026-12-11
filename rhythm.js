@@ -2,6 +2,8 @@ const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const TRACK_PARAM = Q.get("track"); // без параметра песни выбираются случайно
 const SHIFT = parseInt(Q.get("shift") || "0", 10); // сдвиг «1» в битах, если догадка неверна
+// ?dev=1&track=<id>: режим разработчика — только эта песня, промахи не завершают игру, результат не пишется; &level=N — начать с уровня N
+const DEV = Q.get("dev") === "1" && !!TRACK_PARAM;
 const MAX_MISSES = 5;
 const MISS_PENALTY = 3;
 const REWARD_MAX = 10;
@@ -182,7 +184,7 @@ function miss(text) {
   navigator.vibrate?.(60);
   renderTarget();
   render();
-  if (misses >= MAX_MISSES) gameOver(false);
+  if (misses >= MAX_MISSES && !DEV) gameOver(false);
 }
 
 function hit(c, dt) {
@@ -250,14 +252,14 @@ function frame() {
 }
 
 async function start() {
-  lvl = 0; misses = 0; score = 0;
+  lvl = DEV ? Math.max(0, (parseInt(Q.get("level") || "1", 10) || 1) - 1) : 0; misses = 0; score = 0;
   verdict("", "");
   LEVELS = buildLevels();
   // группы песен: первая — выбранная, остальные случайные из списка
   const shuffled = [...allTracks].sort(() => Math.random() - 0.5);
   const first = TRACK_PARAM || shuffled[0];
   const rest = shuffled.filter((t) => t !== first);
-  trackIds = [first, ...[0, 1, 2].map((i) => rest[i % Math.max(1, rest.length)] || first)];
+  trackIds = DEV ? [first, first, first, first] : [first, ...[0, 1, 2].map((i) => rest[i % Math.max(1, rest.length)] || first)];
   curTrack = null; rate = 1; audio.playbackRate = 1;
   playing = true;
   $("stop").style.display = "";
@@ -275,8 +277,8 @@ function gameOver(won, manual) {
   $("tap").textContent = `${won ? "🏆 Победа! Все уровни пройдены" : manual ? "Игра завершена" : "Игра окончена"}: ${score} очков. Ещё раз?`;
   document.querySelectorAll("#count span").forEach((s) => s.classList.remove("on"));
   const h = JSON.parse(localStorage.getItem("rhythmHistory") || "[]");
-  h.unshift({ d: Date.now(), lvl: lvl + 1, of: LEVELS.length, score, won, song: $("song").textContent.replace(/^🎵\s*/, "") });
-  localStorage.setItem("rhythmHistory", JSON.stringify(h.slice(0, 30)));
+  if (!DEV) h.unshift({ d: Date.now(), lvl: lvl + 1, of: LEVELS.length, score, won, song: $("song").textContent.replace(/^🎵\s*/, "") });
+  if (!DEV) localStorage.setItem("rhythmHistory", JSON.stringify(h.slice(0, 30)));
   renderHistory();
   render();
 }
@@ -296,6 +298,7 @@ function renderHistory() {
   buildCount();
   { const d = document.createElement("pre"); d.id = "dbg"; d.style.cssText = "font-size:11px;white-space:pre-wrap;color:#9fb;margin-top:10px"; $("history").after(d); }
   renderHistory();
+  if (DEV) $("sub").textContent = `🛠 Режим разработчика: ${TRACK_PARAM}, промахи не считаются, журнал нажатий внизу`;
   allTracks = await (await fetch("tracks.json", { cache: "no-cache" })).json();
   audio = new Audio();
   audio.loop = true;
