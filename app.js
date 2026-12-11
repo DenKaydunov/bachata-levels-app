@@ -138,11 +138,18 @@ async function loadBeatTop() {
   const box = $("beat-top");
   try {
     const d = await api("/api/rhythm/top");
-    box.innerHTML = d.top.length ? d.top.map((r, i) => `
+    let mode = "top";
+    const draw = () => {
+    const rows = d[mode];
+    box.innerHTML = `<div class="chips"><span class="chip ${mode === "top" ? "active" : ""}" data-m="top">Рекорд</span><span class="chip ${mode === "total" ? "active" : ""}" data-m="total">Всего очков</span></div>` +
+      (rows.length ? rows.map((r, i) => `
       <div class="row"><div class="who"><span style="width:26px;display:inline-block;text-align:center">${["🥇", "🥈", "🥉"][i] || i + 1}</span>
         <div class="avatar sm" style="background:hsl(${hue(r.id)},45%,45%)">${esc(initial(r.name))}</div>
         <span class="nm" ${r.id === d.me ? 'style="color:var(--accent)"' : ""}>${esc(r.name)}</span></div>
-        <b>${esc(r.score)}</b></div>`).join("") : `<div class="muted">Пока никто не прошёл тест. Будьте первым!</div>`;
+        <b>${esc(r.score)}</b></div>`).join("") : `<div class="muted">Пока никто не прошёл тест. Будьте первым!</div>`);
+    box.querySelectorAll(".chip").forEach((c) => (c.onclick = () => { mode = c.dataset.m; draw(); }));
+    };
+    draw();
   } catch (e) { box.innerHTML = `<div class="muted">Не удалось загрузить</div>`; }
 }
 
