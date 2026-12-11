@@ -26,12 +26,9 @@ const PLAN = [
   { need: [1, 2, 3, 5, 6, 7] },
   { need: [1, 2, 3, 4, 5, 6, 7, 8], label: "Все 8 счетов!" },
   { k: 2 }, { k: 3 }, { k: 3 }, { k: 4 }, { k: 4 }, { k: 6 },
-  { k: 2, speed: SPEED_UP, label: "Темп выше!" },
-  { k: 2 }, { k: 4, pts: 15 }, { k: 2 }, { k: 4, pts: 15 },
-  { k: 4, group: 3, speed: SPEED_UP, label: "Финальная песня!" },
-  { k: 3, pts: 15 }, { k: 5, pts: 15 },
-  { k: 2 },
-  { k: 4, pts: 20 }, { k: 5, pts: 20 },
+  { k: 2, speed: SPEED_UP, label: "Темп выше!" }, { k: 2 }, { k: 2 }, { k: 4, pts: 15 }, { k: 4, pts: 15 },
+  { k: 2, group: 3, speed: SPEED_UP, label: "Финальная песня!" },
+  { k: 3, pts: 15 }, { k: 4, pts: 15 }, { k: 4, pts: 20 }, { k: 5, pts: 20 }, { k: 5, pts: 20 },
 ];
 let LEVELS = [];
 let trackIds = []; // песни по группам (меняются в ходе игры)
