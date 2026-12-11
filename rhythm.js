@@ -13,12 +13,10 @@ const SPEED_UP = 1.15;
 // как в Agua: одиночные счета → быстрее → новая песня → наборы счетов; batch = 7 случайных счетов подряд
 const PLAN = [
   { k: 1, perm: 8, group: 0, label: "Поймай ритм и начнём!" },
-  { k: 1 },
-  { batch: 7 },
+  { batch: 8 },
   { k: 1, group: 1, speed: 1, label: "Пора сменить пластинку!" },
   { batch: 7 },
-  { k: 1 },
-  { batch: 7 },
+  { batch: 8 },
   { need: [1, 5], group: 2, speed: SPEED_UP, label: "Следующий трек, темп выше!" },
   { need: [4, 8] },
   { need: [7, 8] },
