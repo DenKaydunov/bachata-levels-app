@@ -111,7 +111,7 @@ const need = () => LEVELS[lvl].need;
 
 // окно попадания сужается с уровнем; первые уровни показывают счёт
 const windowFor = () => 0.2; // окно попадания ±200 мс на всех уровнях
-const countVisible = () => lvl < 7; // кружочки: 4 медленных уровня и 3 первых обычных
+const countVisible = () => lvl < 12; // кружочки: 4 медленных уровня и 8 одиночных счетов
 const rewardNow = () => {
   const max = LEVELS[lvl].pts || REWARD_MAX;
   const base = Math.max(REWARD_MIN, max - Math.max(0, performance.now() - levelStart) / 1000 * DECAY_PER_SEC);
